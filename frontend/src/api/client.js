@@ -1,0 +1,118 @@
+import { ApiError } from './errors'
+
+export { ApiError }
+
+/** Mode démonstration : données fictives en mémoire, aucun back-end nécessaire. */
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
+export const ADMIN_URL = API_URL.replace(/\/api\/?$/, '') + '/admin/'
+
+const TOKEN_KEY = 'flykit_token'
+
+export const tokenStore = {
+  get() {
+    try {
+      return localStorage.getItem(TOKEN_KEY)
+    } catch {
+      return null
+    }
+  },
+  set(token) {
+    try {
+      localStorage.setItem(TOKEN_KEY, token)
+    } catch {
+      /* stockage indisponible : la session durera le temps de la page */
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(TOKEN_KEY)
+    } catch {
+      /* rien à faire */
+    }
+  },
+}
+
+const FIELD_LABELS = {
+  username: 'Nom d’utilisateur',
+  email: 'E-mail',
+  password: 'Mot de passe',
+  start_date: 'Départ',
+  end_date: 'Retour',
+  country: 'Pays',
+  label: 'Tâche',
+}
+
+function flatten(data) {
+  if (!data) return ''
+  if (typeof data === 'string') return data
+  if (Array.isArray(data)) return data.map(flatten).filter(Boolean).join(' ')
+  if (typeof data === 'object') {
+    return Object.entries(data)
+      .map(([key, value]) => {
+        const message = flatten(value)
+        if (key === 'detail' || key === 'non_field_errors') return message
+        return `${FIELD_LABELS[key] ?? key} : ${message}`
+      })
+      .join(' ')
+  }
+  return String(data)
+}
+
+let unauthorizedHandler = () => {}
+
+/** Appelée quand le serveur refuse le jeton enregistré (session expirée). */
+export function onUnauthorized(handler) {
+  unauthorizedHandler = handler
+}
+
+export async function request(path, { method = 'GET', body, auth = true } = {}) {
+  if (USE_MOCK) {
+    const token = auth ? tokenStore.get() : null
+    try {
+      const { mockRequest } = await import('./mock')
+      return await mockRequest(path, { method, body, token })
+    } catch (err) {
+      if (err.status === 401 && token) {
+        tokenStore.clear()
+        unauthorizedHandler()
+      }
+      throw err
+    }
+  }
+
+  const headers = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = tokenStore.get()
+  if (auth && token) headers.Authorization = `Token ${token}`
+
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, 'Le serveur est injoignable. Vérifiez que le back-end est démarré.')
+  }
+
+  if (response.status === 204) return null
+
+  let data = null
+  try {
+    data = await response.json()
+  } catch {
+    /* réponse sans corps JSON */
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && auth && token) {
+      tokenStore.clear()
+      unauthorizedHandler()
+    }
+    throw new ApiError(response.status, flatten(data) || `Erreur ${response.status}`)
+  }
+  return data
+}

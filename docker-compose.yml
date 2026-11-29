@@ -1,10 +1,35 @@
 services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: flykit
+      MYSQL_USER: flykit
+      MYSQL_PASSWORD: flykit
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 10
+
   backend:
     build: ./backend
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
+    environment:
+      DB_HOST: db
+      DB_NAME: flykit
+      DB_USER: flykit
+      DB_PASSWORD: flykit
+    depends_on:
+      db:
+        condition: service_healthy
 
   frontend:
     build: ./frontend
@@ -15,3 +40,6 @@ services:
       - /app/node_modules
     depends_on:
       - backend
+
+volumes:
+  mysql_data:

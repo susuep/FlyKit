@@ -1,160 +1,189 @@
-# This is an auto-generated Django model module.
-# You'll have to do the following manually to clean this up:
-#   * Rearrange models' order
-#   * Make sure each model has one field with primary_key=True
-#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
-#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
-# Feel free to rename the models, but don't rename db_table values or field names.
+# Modeles Django de FlyKit
+# Chaque classe represente une table creee par database/01_creation_tables.sql.
+# managed = False : Django ne cree et ne modifie jamais ces tables,
+# c'est le script SQL qui s'en occupe. Django lit et ecrit seulement les donnees.
+# Les noms des attributs sont les memes que les noms des colonnes MySQL.
 from django.db import models
 
 
+class DecalageHoraireField(models.CharField):
+    """Colonne MySQL de type TIME qui peut etre negative (ex : '-05:00:00').
+    Django ne sait pas lire une heure negative : on demande a MySQL
+    de la renvoyer sous forme de texte avec CAST(... AS CHAR)."""
+
+    def select_format(self, compiler, sql, params):
+        return f'CAST({sql} AS CHAR)', params
+
+
+# ===== comptes =====
+
 class Utilisateur(models.Model):
+    email = models.CharField(primary_key=True, max_length=50)
     nom = models.CharField(max_length=50)
     prenom = models.CharField(max_length=30)
-    email = models.CharField(primary_key=True, max_length=50)
-    mdp = models.CharField(max_length=255)
+    mdp = models.CharField(max_length=255)  # mot de passe hache, jamais en clair
 
     class Meta:
         managed = False
         db_table = 'utilisateur'
 
+    # Django REST Framework demande "request.user.is_authenticated"
+    # pour savoir si quelqu'un est connecte : un utilisateur de la table l'est toujours.
+    @property
+    def is_authenticated(self):
+        return True
+
+    def __str__(self):
+        return self.email
+
 
 class Pays(models.Model):
-    nompays = models.CharField(db_column='nomPays', max_length=50)  # Field name made lowercase.
+    codePays = models.CharField(db_column='codePays', primary_key=True, max_length=2)
+    nomPays = models.CharField(db_column='nomPays', max_length=50)
     prise = models.CharField(max_length=10)
     conduite = models.CharField(max_length=6)
-    decalagehoraire = models.TimeField(db_column='decalageHoraire')  # Field name made lowercase.
+    decalageHoraire = DecalageHoraireField(db_column='decalageHoraire', max_length=10)
     langue1 = models.CharField(max_length=30)
     langue2 = models.CharField(max_length=30, blank=True, null=True)
     langue3 = models.CharField(max_length=30, blank=True, null=True)
     monnaie = models.CharField(max_length=15)
-    codepays = models.CharField(db_column='codePays', primary_key=True, max_length=2)  # Field name made lowercase.
 
     class Meta:
         managed = False
         db_table = 'pays'
 
-
-class Vaccin(models.Model):
-    idvaccin = models.AutoField(db_column='idVaccin', primary_key=True)  # Field name made lowercase.
-    nomvaccin = models.CharField(db_column='nomVaccin', max_length=50)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'vaccin'
+    def __str__(self):
+        return self.nomPays
 
 
 class Profil(models.Model):
-    idprofil = models.AutoField(db_column='idProfil', primary_key=True)  # Field name made lowercase.
-    dateacceptationcgu = models.DateTimeField(db_column='dateAcceptationCGU')  # Field name made lowercase.
-    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email')
-    codepays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays')  # Field name made lowercase.
+    idProfil = models.AutoField(db_column='idProfil', primary_key=True)
+    dateAcceptationCGU = models.DateTimeField(db_column='dateAcceptationCGU')
+    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email', related_name='profils')
+    codePays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays', related_name='profils')  # nationalite
 
     class Meta:
         managed = False
         db_table = 'profil'
 
 
-class Document(models.Model):
-    iddoc = models.AutoField(db_column='idDoc', primary_key=True)  # Field name made lowercase.
-    nomdoc = models.CharField(db_column='nomDoc', max_length=30)  # Field name made lowercase.
-    typedoc = models.CharField(db_column='typeDoc', max_length=30)  # Field name made lowercase.
-    descriptiondoc = models.CharField(db_column='descriptionDoc', max_length=100, blank=True, null=True)  # Field name made lowercase.
-    fichier = models.CharField(max_length=255)
-    dateexpiration = models.DateField(db_column='dateExpiration', blank=True, null=True)  # Field name made lowercase.
-    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email')
-    idvoyage = models.ForeignKey('Voyage', models.DO_NOTHING, db_column='idVoyage', blank=True, null=True)  # Field name made lowercase.
+# ===== pays et infos pratiques =====
+
+class Vaccin(models.Model):
+    idVaccin = models.AutoField(db_column='idVaccin', primary_key=True)
+    nomVaccin = models.CharField(db_column='nomVaccin', max_length=50)
 
     class Meta:
         managed = False
-        db_table = 'document'
-
-
-class Rappel(models.Model):
-    idrappel = models.AutoField(db_column='idRappel', primary_key=True)  # Field name made lowercase.
-    nomrappel = models.CharField(db_column='nomRappel', max_length=30)  # Field name made lowercase.
-    daterappel = models.DateField(db_column='dateRappel')  # Field name made lowercase.
-    description = models.CharField(max_length=100, blank=True, null=True)
-    estfait = models.IntegerField(db_column='estFait')  # Field name made lowercase.
-    idvoyage = models.ForeignKey('Voyage', models.DO_NOTHING, db_column='idVoyage')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'rappel'
-
-
-class Voyage(models.Model):
-    idvoyage = models.AutoField(db_column='idVoyage', primary_key=True)  # Field name made lowercase.
-    budget = models.DecimalField(max_digits=8, decimal_places=2)
-    nbvoyageurs = models.SmallIntegerField(db_column='nbVoyageurs')  # Field name made lowercase.
-    dateretour = models.DateTimeField(db_column='dateRetour')  # Field name made lowercase.
-    datealler = models.DateTimeField(db_column='dateAller')  # Field name made lowercase.
-    aeroportdepart = models.CharField(db_column='aeroportDepart', max_length=3)  # Field name made lowercase.
-    iddestination = models.ForeignKey('Destination', models.DO_NOTHING, db_column='idDestination')  # Field name made lowercase.
-    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email')
-
-    class Meta:
-        managed = False
-        db_table = 'voyage'
-
-
-class Depense(models.Model):
-    iddepense = models.AutoField(db_column='idDepense', primary_key=True)  # Field name made lowercase.
-    libelle = models.CharField(max_length=30)
-    montant = models.DecimalField(max_digits=8, decimal_places=2)
-    datedepense = models.DateTimeField(db_column='dateDepense')  # Field name made lowercase.
-    categorie = models.CharField(max_length=30)
-    idvoyage = models.ForeignKey(Voyage, models.DO_NOTHING, db_column='idVoyage')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'depense'
-
-
-class Numeroutile(models.Model):
-    categorie = models.CharField(max_length=20)
-    description = models.CharField(max_length=100)
-    libelle = models.CharField(max_length=20)
-    numero = models.CharField(max_length=20)
-    idnumero = models.AutoField(db_column='idNumero', primary_key=True)  # Field name made lowercase.
-    codepays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'numeroUtile'
-
-
-class Destination(models.Model):
-    longitude = models.FloatField()
-    latitude = models.FloatField()
-    codeaeroport = models.CharField(db_column='codeAeroport', max_length=3)  # Field name made lowercase.
-    ville = models.CharField(max_length=50)
-    iddestination = models.AutoField(db_column='idDestination', primary_key=True)  # Field name made lowercase.
-    codepays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'destination'
+        db_table = 'vaccin'
 
 
 class Concerne(models.Model):
-    pk = models.CompositePrimaryKey('idvaccin', 'codepays')
-    statut = models.CharField(max_length=15)
-    idvaccin = models.ForeignKey(Vaccin, models.DO_NOTHING, db_column='idVaccin')  # Field name made lowercase.
-    codepays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays')  # Field name made lowercase.
+    # cle primaire composee de deux colonnes (idVaccin + codePays)
+    pk = models.CompositePrimaryKey('idVaccin', 'codePays')
+    statut = models.CharField(max_length=15)  # ex : 'obligatoire', 'recommandé'
+    idVaccin = models.ForeignKey(Vaccin, models.DO_NOTHING, db_column='idVaccin', related_name='concernes')
+    codePays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays', related_name='concernes')
 
     class Meta:
         managed = False
         db_table = 'concerne'
 
 
+class NumeroUtile(models.Model):
+    idNumero = models.AutoField(db_column='idNumero', primary_key=True)
+    categorie = models.CharField(max_length=20)
+    description = models.CharField(max_length=100)
+    libelle = models.CharField(max_length=20)
+    numero = models.CharField(max_length=20)
+    codePays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays', related_name='numeros')
+
+    class Meta:
+        managed = False
+        db_table = 'numeroUtile'
+
+
 class Visa(models.Model):
-    idvisa = models.AutoField(db_column='idVisa', primary_key=True)  # Field name made lowercase.
-    typevisa = models.CharField(db_column='typeVisa', max_length=20)  # Field name made lowercase.
-    dureemax = models.SmallIntegerField(db_column='dureeMax', blank=True, null=True)  # Field name made lowercase.
-    codepayspasseport = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePaysPasseport')  # Field name made lowercase.
-    codepaysdestination = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePaysDestination', related_name='visa_codepaysdestination_set')  # Field name made lowercase.
+    idVisa = models.AutoField(db_column='idVisa', primary_key=True)
+    typeVisa = models.CharField(db_column='typeVisa', max_length=20)
+    dureeMax = models.SmallIntegerField(db_column='dureeMax', blank=True, null=True)
+    # deux cles etrangeres vers Pays : il faut deux related_name differents
+    codePaysPasseport = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePaysPasseport', related_name='visas_passeport')
+    codePaysDestination = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePaysDestination', related_name='visas_destination')
 
     class Meta:
         managed = False
         db_table = 'visa'
+
+
+class Destination(models.Model):
+    idDestination = models.AutoField(db_column='idDestination', primary_key=True)
+    ville = models.CharField(max_length=50)
+    codeAeroport = models.CharField(db_column='codeAeroport', max_length=3)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    codePays = models.ForeignKey(Pays, models.DO_NOTHING, db_column='codePays', related_name='destinations')
+
+    class Meta:
+        managed = False
+        db_table = 'destination'
+
+
+# ===== voyages =====
+
+class Voyage(models.Model):
+    idVoyage = models.AutoField(db_column='idVoyage', primary_key=True)
+    budget = models.DecimalField(max_digits=8, decimal_places=2)
+    nbVoyageurs = models.SmallIntegerField(db_column='nbVoyageurs')
+    dateAller = models.DateTimeField(db_column='dateAller')
+    dateRetour = models.DateTimeField(db_column='dateRetour')
+    aeroportDepart = models.CharField(db_column='aeroportDepart', max_length=3)
+    idDestination = models.ForeignKey(Destination, models.DO_NOTHING, db_column='idDestination', related_name='voyages')
+    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email', related_name='voyages')
+
+    class Meta:
+        managed = False
+        db_table = 'voyage'
+
+
+class Rappel(models.Model):
+    idRappel = models.AutoField(db_column='idRappel', primary_key=True)
+    nomRappel = models.CharField(db_column='nomRappel', max_length=30)
+    dateRappel = models.DateField(db_column='dateRappel')
+    description = models.CharField(max_length=100, blank=True, null=True)
+    estFait = models.BooleanField(db_column='estFait', default=False)
+    idVoyage = models.ForeignKey(Voyage, models.DO_NOTHING, db_column='idVoyage', related_name='rappels')
+
+    class Meta:
+        managed = False
+        db_table = 'rappel'
+
+
+class Depense(models.Model):
+    idDepense = models.AutoField(db_column='idDepense', primary_key=True)
+    libelle = models.CharField(max_length=30)
+    montant = models.DecimalField(max_digits=8, decimal_places=2)
+    dateDepense = models.DateTimeField(db_column='dateDepense')
+    categorie = models.CharField(max_length=30)
+    idVoyage = models.ForeignKey(Voyage, models.DO_NOTHING, db_column='idVoyage', related_name='depenses')
+
+    class Meta:
+        managed = False
+        db_table = 'depense'
+
+
+class Document(models.Model):
+    idDoc = models.AutoField(db_column='idDoc', primary_key=True)
+    nomDoc = models.CharField(db_column='nomDoc', max_length=30)
+    typeDoc = models.CharField(db_column='typeDoc', max_length=30)
+    descriptionDoc = models.CharField(db_column='descriptionDoc', max_length=100, blank=True, null=True)
+    # FileField : le fichier est enregistre dans backend/media/documents/,
+    # et la colonne "fichier" contient seulement son chemin
+    fichier = models.FileField(upload_to='documents/', max_length=255)
+    dateExpiration = models.DateField(db_column='dateExpiration', blank=True, null=True)
+    email = models.ForeignKey(Utilisateur, models.DO_NOTHING, db_column='email', related_name='documents')
+    idVoyage = models.ForeignKey(Voyage, models.DO_NOTHING, db_column='idVoyage', blank=True, null=True, related_name='documents')
+
+    class Meta:
+        managed = False
+        db_table = 'document'

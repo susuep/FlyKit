@@ -221,3 +221,6 @@ __marimo__/
 
 # Frontend (React / Vite)
 node_modules/
+
+# Fichiers envoyes par les utilisateurs (documents)
+backend/media/

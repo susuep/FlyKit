@@ -1,8 +1,8 @@
 # Commande : remplit la base avec tous les pays du monde et les visas d'un passeport.
 #
 # Utilisation (dans le conteneur backend) :
-#   python manage.py importer_pays                  -> ajoute les pays manquants + visas du passeport belge
-#   python manage.py importer_pays --passeport FR   -> visas pour un passeport francais
+#   python manage.py importer_pays                  -> ajoute les pays manquants + visas de TOUS les passeports
+#   python manage.py importer_pays --passeport FR   -> visas pour un seul passeport (ici francais)
 #   python manage.py importer_pays --maj            -> met aussi a jour les pays deja dans la base
 #
 # Sources :
@@ -111,7 +111,7 @@ class Command(BaseCommand):
     help = 'Ajoute tous les pays du monde (mledoze/countries) et les visas d\'un passeport (Passport Index).'
 
     def add_arguments(self, parser):
-        parser.add_argument('--passeport', default='BE', help='code du pays du passeport (BE par defaut)')
+        parser.add_argument('--passeport', default=None, help='un seul passeport (ex : BE). Sans option : tous les passeports')
         parser.add_argument('--maj', action='store_true', help='met aussi a jour les pays deja presents')
 
     def telecharger(self, url):
@@ -123,7 +123,7 @@ class Command(BaseCommand):
             raise CommandError(f'Impossible de télécharger {url} : {erreur}')
 
     def handle(self, *args, **options):
-        passeport = options['passeport'].upper()
+        passeport = options['passeport'].upper() if options['passeport'] else None
 
         # ----- 1. les pays -----
         self.stdout.write('Téléchargement des pays (mledoze/countries)...')
@@ -156,24 +156,33 @@ class Command(BaseCommand):
                     ajoutes += 1
         self.stdout.write(self.style.SUCCESS(f'Pays : {ajoutes} ajoutés, {mis_a_jour} mis à jour.'))
 
-        # ----- 2. les visas du passeport choisi -----
-        if not Pays.objects.filter(codePays=passeport).exists():
-            raise CommandError(f'Le pays du passeport « {passeport} » n\'est pas dans la base.')
-        self.stdout.write(f'Téléchargement des visas pour un passeport {passeport} (Passport Index)...')
+        # ----- 2. les visas -----
         tous_les_pays = set(Pays.objects.values_list('codePays', flat=True))
-        lignes = csv.DictReader(io.StringIO(self.telecharger(URL_VISAS).text))
-        nb_visas = 0
+        if passeport and passeport not in tous_les_pays:
+            raise CommandError(f'Le pays du passeport « {passeport} » n\'est pas dans la base.')
+        quoi = f'le passeport {passeport}' if passeport else 'tous les passeports'
+        self.stdout.write(f'Téléchargement des visas pour {quoi} (Passport Index)...')
+
+        nouveaux_visas = []
+        for ligne in csv.DictReader(io.StringIO(self.telecharger(URL_VISAS).text)):
+            depart, destination = ligne['Passport'], ligne['Destination']
+            if passeport and depart != passeport:
+                continue
+            # les deux pays doivent exister dans la table pays (cles etrangeres)
+            if depart not in tous_les_pays or destination not in tous_les_pays or depart == destination:
+                continue
+            type_v, duree = type_visa(ligne['Requirement'].strip())
+            if type_v is None:
+                continue
+            nouveaux_visas.append(Visa(codePaysPasseport_id=depart, codePaysDestination_id=destination,
+                                       typeVisa=type_v, dureeMax=duree))
+
         with transaction.atomic():
-            for ligne in lignes:
-                destination = ligne['Destination']
-                if ligne['Passport'] != passeport or destination not in tous_les_pays or destination == passeport:
-                    continue
-                type_v, duree = type_visa(ligne['Requirement'].strip())
-                if type_v is None:
-                    continue
-                Visa.objects.update_or_create(
-                    codePaysPasseport_id=passeport, codePaysDestination_id=destination,
-                    defaults={'typeVisa': type_v, 'dureeMax': duree},
-                )
-                nb_visas += 1
-        self.stdout.write(self.style.SUCCESS(f'Visas : {nb_visas} destinations enregistrées pour le passeport {passeport}.'))
+            # on remplace les anciens visas par les nouveaux (si un probleme survient, rien n'est change)
+            anciens = Visa.objects.filter(codePaysPasseport=passeport) if passeport else Visa.objects.all()
+            anciens.delete()
+            # bulk_create : un seul gros INSERT par paquet de 1000 lignes, au lieu d'une requete par ligne
+            Visa.objects.bulk_create(nouveaux_visas, batch_size=1000)
+        nb_passeports = len({v.codePaysPasseport_id for v in nouveaux_visas})
+        self.stdout.write(self.style.SUCCESS(
+            f'Visas : {len(nouveaux_visas)} lignes enregistrées pour {nb_passeports} passeport(s).'))

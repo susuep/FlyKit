@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend (React / Vite)
+node_modules/
+
+# Fichiers envoyes par les utilisateurs (documents)
+backend/media/

@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-j-k)akxsrgp2(k8o)^2_=(m-b_qf_1mna3tx$cf@9&m-k*$dg4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'backend']
 
 
 # Application definition
@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'comptes',
+    'api',
     'rest_framework',
     'corsheaders',
 ]
@@ -88,6 +89,8 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', 'flykit'),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': '3306',
+        # les dates de la base sont en heure belge (comme dans 02_insertion.sql)
+        'TIME_ZONE': 'Europe/Brussels',
     }
 }
 
@@ -136,3 +139,21 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
 ]
+
+# ===== Django REST Framework =====
+# par defaut : il faut etre connecte (jeton) pour utiliser l'API,
+# sauf les views qui disent permission_classes = [AllowAny]
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['api.authentification.JetonAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'UNAUTHENTICATED_USER': None,
+    'EXCEPTION_HANDLER': 'api.exceptions.gestionnaire_erreurs',
+}
+
+# ===== fichiers envoyes par les utilisateurs (documents) =====
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# ===== cle SerpApi (recherche de vols) =====
+# elle vient du fichier .env (jamais dans le code ni sur Git)
+SERPAPI_KEY = os.environ.get('SERPAPI_KEY', '')

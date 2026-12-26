@@ -58,7 +58,7 @@ export default function CountrySearch() {
           <p className="status">
             {debounced
               ? `Aucun pays ne correspond à « ${debounced} ».`
-              : 'Aucun pays n’est encore enregistré. Un administrateur peut en ajouter depuis l’interface d’administration.'}
+              : 'Aucun pays n’est encore enregistré dans la base.'}
           </p>
         )}
       </div>
@@ -66,10 +66,10 @@ export default function CountrySearch() {
       {!loading && result.items.length > 0 && (
         <ul className="board">
           {result.items.map((country) => (
-            <li key={country.id}>
-              <Link to={`/pays/${country.iso_code}`}>
-                <span className="board-code">{country.iso_code}</span>
-                <span className="board-name">{country.name}</span>
+            <li key={country.codePays}>
+              <Link to={`/pays/${country.codePays}`}>
+                <span className="board-code">{country.codePays}</span>
+                <span className="board-name">{country.nomPays}</span>
               </Link>
             </li>
           ))}

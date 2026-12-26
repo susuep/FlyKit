@@ -10,8 +10,8 @@ export default function Home() {
       <section className="hero">
         <h1>Tout savoir avant de partir</h1>
         <p className="lead">
-          Documents à prévoir, vaccins, numéros d’urgence et sites officiels : une fiche par
-          pays, avec la source de chaque information.
+          Visa, vaccins, numéros d’urgence, prises électriques et météo : une fiche par pays,
+          puis vos voyages avec leur checklist et les prix des vols.
         </p>
         {ready && !user && (
           <div className="actions">

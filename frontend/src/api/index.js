@@ -1,15 +1,22 @@
 import { request } from './client'
 
+// Toutes les URLs du backend Django (voir docs/API.md)
+
 export const authApi = {
-  register: (body) => request('/auth/register/', { method: 'POST', body, auth: false }),
-  login: (body) => request('/auth/login/', { method: 'POST', body, auth: false }),
-  logout: () => request('/auth/logout/', { method: 'POST' }),
-  me: () => request('/auth/me/'),
+  register: (body) => request('/inscription/', { method: 'POST', body, auth: false }),
+  login: (body) => request('/connexion/', { method: 'POST', body, auth: false }),
+  logout: () => request('/deconnexion/', { method: 'POST' }),
+  me: () => request('/moi/'),
 }
 
 export const countriesApi = {
-  list: (search = '') => request(`/pays/?search=${encodeURIComponent(search)}`),
-  get: (iso) => request(`/pays/${encodeURIComponent(iso)}/`),
+  list: (search = '') => request(`/pays/?search=${encodeURIComponent(search)}`, { auth: false }),
+  get: (code) => request(`/pays/${encodeURIComponent(code)}/`, { auth: false }),
+  destinations: (code) => request(`/destinations/?codePays=${encodeURIComponent(code)}`, { auth: false }),
+  visa: (passeport, destination) =>
+    request(`/visa/?passeport=${encodeURIComponent(passeport)}&destination=${encodeURIComponent(destination)}`, {
+      auth: false,
+    }),
 }
 
 export const tripsApi = {
@@ -18,14 +25,22 @@ export const tripsApi = {
   remove: (id) => request(`/voyages/${id}/`, { method: 'DELETE' }),
 }
 
-export const checklistApi = {
-  create: (body) => request('/checklist/', { method: 'POST', body }),
-  update: (id, body) => request(`/checklist/${id}/`, { method: 'PATCH', body }),
-  remove: (id) => request(`/checklist/${id}/`, { method: 'DELETE' }),
+export const rappelsApi = {
+  list: (idVoyage) => request(`/voyages/${idVoyage}/rappels/`),
+  create: (idVoyage, body) => request(`/voyages/${idVoyage}/rappels/`, { method: 'POST', body }),
+  update: (id, body) => request(`/rappels/${id}/`, { method: 'PATCH', body }),
+  remove: (id) => request(`/rappels/${id}/`, { method: 'DELETE' }),
 }
 
-export const usersApi = {
-  list: () => request('/utilisateurs/'),
-  update: (id, body) => request(`/utilisateurs/${id}/`, { method: 'PATCH', body }),
-  remove: (id) => request(`/utilisateurs/${id}/`, { method: 'DELETE' }),
+export const meteoApi = {
+  get: (idDestination) => request(`/meteo/${idDestination}/`, { auth: false }),
+}
+
+export const volsApi = {
+  // depart peut contenir plusieurs aéroports : "BRU,CRL"
+  search: ({ depart, arrivee, date, retour }) =>
+    request(
+      `/vols/?depart=${encodeURIComponent(depart)}&arrivee=${encodeURIComponent(arrivee)}` +
+        `&date=${date}${retour ? `&retour=${retour}` : ''}`,
+    ),
 }

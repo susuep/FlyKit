@@ -30,14 +30,15 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const login = useCallback(async (credentials) => {
-    const { token, user: me } = await authApi.login(credentials)
+    // le backend renvoie { token, utilisateur }
+    const { token, utilisateur: me } = await authApi.login(credentials)
     tokenStore.set(token)
     setUser(me)
     return me
   }, [])
 
   const register = useCallback(async (details) => {
-    const { token, user: me } = await authApi.register(details)
+    const { token, utilisateur: me } = await authApi.register(details)
     tokenStore.set(token)
     setUser(me)
     return me
@@ -54,7 +55,7 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, ready, isAdmin: user?.role === 'admin', login, register, logout }),
+    () => ({ user, ready, login, register, logout }),
     [user, ready, login, register, logout],
   )
 

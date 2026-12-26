@@ -6,7 +6,7 @@ export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [form, setForm] = useState({ username: '', password: '' })
+  const [form, setForm] = useState({ email: '', mdp: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -28,14 +28,14 @@ export default function Login() {
       <h1>Se connecter</h1>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="username">Nom d’utilisateur</label>
+          <label htmlFor="email">Adresse e-mail</label>
           <input
-            id="username"
-            type="text"
-            autoComplete="username"
+            id="email"
+            type="email"
+            autoComplete="email"
             required
-            value={form.username}
-            onChange={(event) => setForm({ ...form, username: event.target.value })}
+            value={form.email}
+            onChange={(event) => setForm({ ...form, email: event.target.value })}
           />
         </div>
         <div className="field">
@@ -45,8 +45,8 @@ export default function Login() {
             type="password"
             autoComplete="current-password"
             required
-            value={form.password}
-            onChange={(event) => setForm({ ...form, password: event.target.value })}
+            value={form.mdp}
+            onChange={(event) => setForm({ ...form, mdp: event.target.value })}
           />
         </div>
         {error && (

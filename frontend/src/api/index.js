@@ -7,6 +7,7 @@ export const authApi = {
   login: (body) => request('/connexion/', { method: 'POST', body, auth: false }),
   logout: () => request('/deconnexion/', { method: 'POST' }),
   me: () => request('/moi/'),
+  updateMe: (body) => request('/moi/', { method: 'PATCH', body }),
 }
 
 export const countriesApi = {
@@ -30,6 +31,18 @@ export const rappelsApi = {
   create: (idVoyage, body) => request(`/voyages/${idVoyage}/rappels/`, { method: 'POST', body }),
   update: (id, body) => request(`/rappels/${id}/`, { method: 'PATCH', body }),
   remove: (id) => request(`/rappels/${id}/`, { method: 'DELETE' }),
+}
+
+export const depensesApi = {
+  list: (idVoyage) => request(`/voyages/${idVoyage}/depenses/`),
+  create: (idVoyage, body) => request(`/voyages/${idVoyage}/depenses/`, { method: 'POST', body }),
+  remove: (id) => request(`/depenses/${id}/`, { method: 'DELETE' }),
+}
+
+export const documentsApi = {
+  list: () => request('/documents/'),
+  create: (formData) => request('/documents/', { method: 'POST', body: formData }),
+  remove: (id) => request(`/documents/${id}/`, { method: 'DELETE' }),
 }
 
 export const meteoApi = {

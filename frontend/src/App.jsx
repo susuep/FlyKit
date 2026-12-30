@@ -1,10 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import CountryDetail from './pages/CountryDetail'
+import Documents from './pages/Documents'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import MyTrips from './pages/MyTrips'
 import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
 import Register from './pages/Register'
 import ProtectedRoute from './routes/ProtectedRoute'
 
@@ -28,6 +30,22 @@ export default function App() {
           element={
             <ProtectedRoute>
               <MyTrips />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="documents"
+          element={
+            <ProtectedRoute>
+              <Documents />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="profil"
+          element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           }
         />

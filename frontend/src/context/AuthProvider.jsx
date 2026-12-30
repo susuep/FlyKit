@@ -44,6 +44,10 @@ export default function AuthProvider({ children }) {
     return me
   }, [])
 
+  const updateProfile = useCallback(async (changes) => {
+    setUser(await authApi.updateMe(changes))
+  }, [])
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout()
@@ -55,8 +59,8 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, ready, login, register, logout }),
-    [user, ready, login, register, logout],
+    () => ({ user, ready, login, register, logout, updateProfile }),
+    [user, ready, login, register, logout, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

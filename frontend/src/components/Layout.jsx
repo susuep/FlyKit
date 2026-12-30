@@ -13,7 +13,6 @@ export default function Layout() {
 
   return (
     <>
-      <div className="airmail" aria-hidden="true" />
       {USE_MOCK && (
         <p className="demo-banner">
           Mode démonstration : données fictives, aucun back-end utilisé. Compte de test :
@@ -29,7 +28,8 @@ export default function Layout() {
             {user ? (
               <>
                 <NavLink to="/voyages">Mes voyages</NavLink>
-                <span className="nav-user">{user.prenom}</span>
+                <NavLink to="/documents">Documents</NavLink>
+                <NavLink to="/profil">{user.prenom}</NavLink>
                 <button type="button" className="link-button" onClick={handleLogout}>
                   Se déconnecter
                 </button>

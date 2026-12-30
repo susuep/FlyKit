@@ -1,8 +1,4 @@
-/**
- * Faux back-end pour tester le front-end seul (mode démonstration : npm run demo).
- * Il imite les URLs du vrai backend Django (voir docs/API.md).
- * Les données sont fictives ; elles sont gardées dans le navigateur (localStorage).
- */
+
 import { ApiError } from './errors'
 
 const DB_KEY = 'flykit_mock_db_v2'
@@ -151,9 +147,45 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
 
   // ----- tout le reste demande d'être connecté -----
   const user = currentUser(token)
-  if (root === 'moi') return clone(publicUser(user))
+  if (root === 'moi') {
+    if (method === 'PATCH') {
+      Object.assign(user, body)
+      save()
+    }
+    return clone(publicUser(user))
+  }
+  data.depenses ??= []
+  data.documents ??= []
 
   const mesVoyages = data.voyages.filter((v) => v.email === user.email)
+
+  if (root === 'documents') {
+    if (method === 'POST') {
+      // le mode démo ne garde pas le fichier lui-même
+      const champs = Object.fromEntries(body)
+      const doc = {
+        ...champs,
+        fichier: null,
+        idVoyage: champs.idVoyage ? Number(champs.idVoyage) : null,
+        idDoc: data.nextId++,
+        email: user.email,
+      }
+      data.documents.push(doc)
+      save()
+      return clone(doc)
+    }
+    if (method === 'DELETE') {
+      data.documents = data.documents.filter((d) => d.idDoc !== id || d.email !== user.email)
+      save()
+      return null
+    }
+    return clone(data.documents.filter((d) => d.email === user.email))
+  }
+  if (root === 'depenses' && method === 'DELETE') {
+    data.depenses = data.depenses.filter((d) => d.idDepense !== id || !mesVoyages.some((v) => v.idVoyage === d.idVoyage))
+    save()
+    return null
+  }
   if (root === 'voyages' && !first && method === 'GET') {
     return clone(mesVoyages.sort((a, b) => a.dateAller.localeCompare(b.dateAller)).map(voyageOut))
   }
@@ -170,6 +202,13 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
   if (root === 'voyages' && first) {
     const voyage = mesVoyages.find((v) => v.idVoyage === id)
     if (!voyage) throw pasTrouve()
+    if (second === 'depenses' && method === 'GET') return clone(data.depenses.filter((d) => d.idVoyage === id))
+    if (second === 'depenses' && method === 'POST') {
+      const depense = { ...body, idDepense: data.nextId++, idVoyage: id }
+      data.depenses.push(depense)
+      save()
+      return clone(depense)
+    }
     if (second === 'rappels' && method === 'GET') return clone(data.rappels.filter((r) => r.idVoyage === id))
     if (second === 'rappels' && method === 'POST') {
       const rappel = { idRappel: data.nextId++, idVoyage: id, description: null, estFait: false, ...body }
@@ -180,6 +219,8 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
     if (method === 'DELETE') {
       data.voyages = data.voyages.filter((v) => v.idVoyage !== id)
       data.rappels = data.rappels.filter((r) => r.idVoyage !== id)
+      data.depenses = data.depenses.filter((d) => d.idVoyage !== id)
+      data.documents.forEach((d) => d.idVoyage === id && (d.idVoyage = null))
       save()
       return null
     }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { rappelsApi } from '../api'
 import { formatDate, jourSeulement } from '../utils/format'
+import Depenses from './Depenses'
 import Vols from './Vols'
 
 function aujourdhui() {
@@ -147,6 +148,8 @@ export default function TripCard({ trip, onDelete }) {
           {error}
         </p>
       )}
+
+      <Depenses trip={trip} />
 
       <Vols trip={trip} />
     </article>

@@ -48,6 +48,13 @@ const FIELD_LABELS = {
   idDestination: 'Destination',
   nomRappel: 'Tâche',
   dateRappel: 'Date',
+  libelle: 'Libellé',
+  montant: 'Montant',
+  dateDepense: 'Date',
+  nomDoc: 'Nom',
+  typeDoc: 'Type',
+  fichier: 'Fichier',
+  dateExpiration: 'Expiration',
 }
 
 function flatten(data) {
@@ -89,7 +96,9 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
   }
 
   const headers = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (envoi de fichier) : le navigateur fixe lui-même le Content-Type
+  const fichier = body instanceof FormData
+  if (body !== undefined && !fichier) headers['Content-Type'] = 'application/json'
   const token = tokenStore.get()
   if (auth && token) headers.Authorization = `Token ${token}`
 
@@ -98,7 +107,7 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: fichier || body === undefined ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'Le serveur est injoignable. Vérifiez que le back-end est démarré.')

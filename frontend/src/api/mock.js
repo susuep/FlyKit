@@ -1,4 +1,8 @@
-
+/**
+ * Faux back-end pour tester le front-end seul (mode démonstration : npm run demo).
+ * Il imite les URLs du vrai backend Django (voir docs/API.md).
+ * Les données sont fictives ; elles sont gardées dans le navigateur (localStorage).
+ */
 import { ApiError } from './errors'
 
 const DB_KEY = 'flykit_mock_db_v2'

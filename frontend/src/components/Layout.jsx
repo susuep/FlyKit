@@ -19,34 +19,26 @@ export default function Layout() {
           demo@flykit.test / demo1234.
         </p>
       )}
-      <header className="site-header">
-        <div className="container header-inner">
+      {user && (
+        <aside className="sidebar">
           <NavLink to="/" className="brand">
             FlyKit
           </NavLink>
-          <nav aria-label="Navigation principale" className="nav">
-            {user ? (
-              <>
-                <NavLink to="/voyages">Mes voyages</NavLink>
-                <NavLink to="/documents">Documents</NavLink>
-                <NavLink to="/profil">{user.prenom}</NavLink>
-                <button type="button" className="link-button" onClick={handleLogout}>
-                  Se déconnecter
-                </button>
-              </>
-            ) : (
-              <>
-                <NavLink to="/connexion">Se connecter</NavLink>
-                <NavLink to="/inscription">Créer un compte</NavLink>
-              </>
-            )}
+          <nav aria-label="Navigation principale">
+            <NavLink to="/" end>Accueil</NavLink>
+            <NavLink to="/voyages">Voyages et budget</NavLink>
+            <NavLink to="/documents">Documents</NavLink>
+            <NavLink to="/profil">Mon profil</NavLink>
           </nav>
-        </div>
-      </header>
-      <main className="container">
+          <button type="button" className="link-button" onClick={handleLogout}>
+            Se déconnecter
+          </button>
+        </aside>
+      )}
+      <main className={user ? 'container with-sidebar' : 'container'}>
         <Outlet />
       </main>
-      <footer className="site-footer">
+      <footer className={user ? 'site-footer with-sidebar' : 'site-footer'}>
         <div className="container">
           Les informations viennent de sources officielles et peuvent changer : vérifiez-les
           avant de partir.

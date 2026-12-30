@@ -24,8 +24,14 @@ export default function Login() {
   }
 
   return (
-    <section className="narrow">
-      <h1>Se connecter</h1>
+    <div className="auth">
+      <div className="auth-brand">
+        <span className="auth-logo" aria-hidden="true">✈</span>
+        <p className="auth-name">FlyKit</p>
+        <p>Ton voyage, de la recherche du billet jusqu’au retour.</p>
+      </div>
+      <section>
+      <h1>Connexion</h1>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
           <label htmlFor="email">Adresse e-mail</label>
@@ -59,8 +65,9 @@ export default function Login() {
         </button>
       </form>
       <p className="muted">
-        Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+        Pas encore de compte ? <Link to="/inscription">S’inscrire</Link>
       </p>
-    </section>
+      </section>
+    </div>
   )
 }

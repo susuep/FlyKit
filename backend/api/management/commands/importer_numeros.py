@@ -6,6 +6,7 @@
 #
 # Source : la base des numeros d'urgence d'Android (AOSP), celle qu'utilisent les telephones
 # pour reconnaitre un appel d'urgence. Fichier eccdata.txt, licence Apache 2.0.
+# Plus un complement ecrit a la main pour quelques territoires d'outre-mer.
 import base64
 import re
 
@@ -17,6 +18,21 @@ from api.models import NumeroUtile, Pays
 
 URL_NUMEROS = ('https://android.googlesource.com/platform/packages/services/Telephony/'
                '+/refs/heads/main/ecc/input/eccdata.txt?format=TEXT')
+
+# territoires absents de la base Android : on reprend les numeros de leur pays de rattachement
+FRANCE = [('112', 'Urgences', 'Numéro d\'urgence européen'), ('15', 'SAMU', 'Urgence médicale'),
+          ('17', 'Police', 'Police et gendarmerie'), ('18', 'Pompiers', 'Incendie et secours')]
+ROYAUME_UNI = [('999', 'Urgences', 'Police, ambulance et pompiers'), ('112', 'Urgences', 'Numéro d\'urgence européen')]
+AUSTRALIE = [('000', 'Urgences', 'Police, ambulance et pompiers')]
+ANTILLES_NEERLANDAISES = [('911', 'Urgences', 'Police, ambulance et pompiers')]
+COMPLEMENTS = {
+    'MQ': FRANCE, 'YT': FRANCE, 'BL': FRANCE, 'MF': FRANCE,
+    'GG': ROYAUME_UNI, 'JE': ROYAUME_UNI, 'IM': ROYAUME_UNI,
+    'CC': AUSTRALIE, 'CX': AUSTRALIE, 'NF': AUSTRALIE,
+    'CW': ANTILLES_NEERLANDAISES, 'SX': ANTILLES_NEERLANDAISES, 'BQ': ANTILLES_NEERLANDAISES,
+    'AX': [('112', 'Urgences', 'Police, ambulance et pompiers')],
+    'SJ': [('112', 'Police', 'Police'), ('113', 'Ambulance', 'Ambulance'), ('110', 'Pompiers', 'Pompiers')],
+}
 
 # types de service Android -> mots en francais
 SERVICES = {
@@ -94,6 +110,17 @@ class Command(BaseCommand):
                 libelle, description = libelle_et_description(types)
                 nouveaux.append(NumeroUtile(codePays_id=code, categorie='urgence', libelle=libelle,
                                             numero=numero[:20], description=description[:100]))
+
+        # on complete les territoires que la base Android ne connait pas
+        deja_dans_la_liste = {n.codePays_id for n in nouveaux}
+        for code, numeros in COMPLEMENTS.items():
+            if code not in pays_en_base or code in deja_dans_la_liste or code in numeros_par_pays:
+                continue
+            if code in deja_remplis and not options['remplacer']:
+                continue
+            for numero, libelle, description in numeros:
+                nouveaux.append(NumeroUtile(codePays_id=code, categorie='urgence', libelle=libelle,
+                                            numero=numero, description=description))
 
         with transaction.atomic():
             if options['remplacer']:

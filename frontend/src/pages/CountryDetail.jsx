@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { countriesApi } from '../api'
 import AddTripForm from '../components/AddTripForm'
-import Source from '../components/Source'
-import { BUILDING_KIND_LABELS, REQUIREMENT_LABELS, SITE_CATEGORY_LABELS } from '../utils/labels'
+import Meteo from '../components/Meteo'
+import { useAuth } from '../context/useAuth'
+import { formatDecalage } from '../utils/format'
+import { STATUT_CLASSES } from '../utils/labels'
 
 function Sheet({ title, children }) {
   return (
@@ -18,28 +20,60 @@ function Missing() {
   return <p className="muted">Information non renseignée pour le moment : consultez les sites officiels.</p>
 }
 
-export default function CountryDetail() {
-  const { iso } = useParams()
-  const [state, setState] = useState({ iso: null, country: null, error: '' })
+/** Visa nécessaire pour la nationalité de l'utilisateur connecté. */
+function Visa({ passeport, destination }) {
+  const [state, setState] = useState({ cle: null, visa: null })
+  const cle = `${passeport}-${destination}`
 
   useEffect(() => {
+    if (!passeport) return undefined
     let cancelled = false
     countriesApi
-      .get(iso)
-      .then((country) => {
-        if (!cancelled) setState({ iso, country, error: '' })
+      .visa(passeport, destination)
+      .then((visa) => {
+        if (!cancelled) setState({ cle, visa })
       })
-      .catch((err) => {
-        if (cancelled) return
-        const error = err.status === 404 ? 'Ce pays n’existe pas dans FlyKit.' : err.message
-        setState({ iso, country: null, error })
+      .catch(() => {
+        if (!cancelled) setState({ cle, visa: null })
       })
     return () => {
       cancelled = true
     }
-  }, [iso])
+  }, [cle, passeport, destination])
 
-  if (state.iso !== iso) return <p className="status">Chargement de la fiche…</p>
+  if (passeport === destination) return <p>C’est votre pays : pas besoin de visa.</p>
+  if (state.cle !== cle) return <p className="status">Chargement…</p>
+  if (!state.visa) return <Missing />
+  return (
+    <p className="lead-small">
+      Avec votre nationalité : <strong>{state.visa.typeVisa}</strong>
+      {state.visa.dureeMax && ` (jusqu’à ${state.visa.dureeMax} jours)`}
+    </p>
+  )
+}
+
+export default function CountryDetail() {
+  const { code } = useParams()
+  const { user } = useAuth()
+  const [state, setState] = useState({ code: null, country: null, destinations: [], error: '' })
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([countriesApi.get(code), countriesApi.destinations(code)])
+      .then(([country, destinations]) => {
+        if (!cancelled) setState({ code, country, destinations, error: '' })
+      })
+      .catch((err) => {
+        if (cancelled) return
+        const error = err.status === 404 ? 'Ce pays n’existe pas dans FlyKit.' : err.message
+        setState({ code, country: null, destinations: [], error })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [code])
+
+  if (state.code !== code) return <p className="status">Chargement de la fiche…</p>
   if (state.error) {
     return (
       <>
@@ -51,26 +85,22 @@ export default function CountryDetail() {
     )
   }
 
-  const country = state.country
-  const sitesByCategory = country.official_sites.reduce((groups, site) => {
-    ;(groups[site.category] ??= []).push(site)
-    return groups
-  }, {})
-
+  const { country, destinations } = state
   const practical = [
-    ['Monnaie', country.currency],
-    ['Langues', country.language],
-    ['Fuseau horaire', country.timezone],
-    ['Prises électriques', country.plug_types],
+    ['Monnaie', country.monnaie],
+    ['Langues', country.langues.join(', ')],
+    ['Décalage horaire', formatDecalage(country.decalageHoraire)],
+    ['Prises électriques', country.prise !== 'inconnu' ? country.prise : ''],
+    ['Conduite', country.conduite ? `à ${country.conduite}` : ''],
   ].filter(([, value]) => value)
 
   return (
     <article>
       <header className="country-head">
         <p className="country-code" aria-hidden="true">
-          {country.iso_code}
+          {country.codePays}
         </p>
-        <h1>{country.name}</h1>
+        <h1>{country.nomPays}</h1>
         {practical.length > 0 && (
           <dl className="practical">
             {practical.map(([term, value]) => (
@@ -83,138 +113,55 @@ export default function CountryDetail() {
         )}
       </header>
 
-      <Sheet title="Documents requis">
-        {country.required_documents.length === 0 ? (
-          <Missing />
-        ) : (
-          <ul className="entries">
-            {country.required_documents.map((doc) => (
-              <li key={doc.id}>
-                <strong>{doc.name}</strong>
-                {doc.description && <p>{doc.description}</p>}
-                <Source url={doc.source_url} date={doc.updated_at} />
-              </li>
-            ))}
-          </ul>
-        )}
+      <Sheet title="Visa">
+        <Visa passeport={user?.codePays} destination={country.codePays} />
       </Sheet>
 
-      <Sheet title="Santé">
-        <h3>Vaccins</h3>
-        {country.vaccines.length === 0 ? (
+      <Sheet title="Vaccins">
+        {country.vaccins.length === 0 ? (
           <Missing />
         ) : (
-          <ul className="entries">
-            {country.vaccines.map((vaccine) => (
-              <li key={vaccine.id}>
-                <strong>{vaccine.name}</strong>{' '}
-                <span className={`tag tag-${vaccine.requirement}`}>
-                  {REQUIREMENT_LABELS[vaccine.requirement]}
-                </span>
-                {vaccine.notes && <p>{vaccine.notes}</p>}
-                <Source url={vaccine.source_url} date={vaccine.updated_at} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <h3>Maladies présentes</h3>
-        {country.health_risks.length === 0 ? (
-          <Missing />
-        ) : (
-          <ul className="entries">
-            {country.health_risks.map((risk) => (
-              <li key={risk.id}>
-                <strong>{risk.name}</strong>
-                {risk.description && <p>{risk.description}</p>}
-                <Source url={risk.source_url} date={risk.updated_at} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="entries">
+              {country.vaccins.map((vaccin) => (
+                <li key={vaccin.nomVaccin}>
+                  <strong>{vaccin.nomVaccin}</strong>{' '}
+                  <span className={`tag ${STATUT_CLASSES[vaccin.statut] ?? ''}`}>{vaccin.statut}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="source">
+              Source : CDC Travelers’ Health. Informations indicatives : consultez un médecin ou un centre
+              de vaccination (en Belgique, l’Institut de Médecine Tropicale) avant de partir.
+            </p>
+          </>
         )}
       </Sheet>
 
       <Sheet title="Urgences">
-        {country.emergency_contacts.length === 0 ? (
+        {country.numerosUtiles.length === 0 ? (
           <Missing />
         ) : (
           <ul className="entries">
-            {country.emergency_contacts.map((contact) => (
-              <li key={contact.id}>
-                <strong>{contact.label}</strong>{' '}
-                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="phone">
-                  {contact.phone}
+            {country.numerosUtiles.map((numero) => (
+              <li key={`${numero.libelle}-${numero.numero}`}>
+                <strong>{numero.libelle}</strong>{' '}
+                <a href={`tel:${numero.numero.replace(/\s/g, '')}`} className="phone">
+                  {numero.numero}
                 </a>
-                <Source url={contact.source_url} date={contact.updated_at} />
+                {numero.description && numero.description !== numero.libelle && <p>{numero.description}</p>}
               </li>
             ))}
           </ul>
         )}
       </Sheet>
 
-      <Sheet title="Sites officiels">
-        {country.official_sites.length === 0 ? (
-          <Missing />
-        ) : (
-          Object.entries(sitesByCategory).map(([category, sites]) => (
-            <div key={category}>
-              <h3>{SITE_CATEGORY_LABELS[category] ?? category}</h3>
-              <ul className="entries">
-                {sites.map((site) => (
-                  <li key={site.id}>
-                    <a href={site.url} target="_blank" rel="noreferrer">
-                      {site.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        )}
+      <Sheet title="Météo">
+        <Meteo destinations={destinations} />
       </Sheet>
-
-      <Sheet title="Ambassades et lieux utiles">
-        {country.buildings.length === 0 ? (
-          <Missing />
-        ) : (
-          <ul className="entries">
-            {country.buildings.map((place) => (
-              <li key={place.id}>
-                <strong>{place.name}</strong>{' '}
-                <span className="tag">{BUILDING_KIND_LABELS[place.kind]}</span>
-                {place.address && <p>{place.address}</p>}
-                {place.phone && (
-                  <p>
-                    <a href={`tel:${place.phone.replace(/\s/g, '')}`} className="phone">
-                      {place.phone}
-                    </a>
-                  </p>
-                )}
-                {place.latitude && place.longitude && (
-                  <p>
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=16/${place.latitude}/${place.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Voir sur la carte
-                    </a>
-                  </p>
-                )}
-                <Source url={place.source_url} date={place.updated_at} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Sheet>
-
-      {country.safety_notes && (
-        <Sheet title="Conseils de sécurité">
-          <p className="prose">{country.safety_notes}</p>
-        </Sheet>
-      )}
 
       <Sheet title="Vous partez ?">
-        <AddTripForm countryId={country.id} />
+        <AddTripForm destinations={destinations} />
       </Sheet>
     </article>
   )

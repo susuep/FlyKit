@@ -1,241 +1,90 @@
 /**
- * Faux back-end pour tester le front-end seul (mode démonstration).
+ * Faux back-end pour tester le front-end seul (mode démonstration : npm run demo).
+ * Il imite les URLs du vrai backend Django (voir docs/API.md).
  * Les données sont fictives ; elles sont gardées dans le navigateur (localStorage).
  */
 import { ApiError } from './errors'
 
-const DB_KEY = 'flykit_mock_db'
+const DB_KEY = 'flykit_mock_db_v2'
 const DELAY_MS = 150
-const DEMO_NOTE = 'Donnée fictive pour tester l’interface.'
-const STAMP = '2026-11-20T10:00:00Z'
-
-function sourced(extra) {
-  return { source_url: 'https://example.org/', updated_at: STAMP, ...extra }
-}
 
 function seed() {
   return {
     nextId: 100,
-    users: [
-      { id: 1, username: 'admin', email: 'admin@flykit.test', role: 'admin', is_active: true, date_joined: '2026-11-01T09:00:00Z', password: 'admin1234' },
-      { id: 2, username: 'demo', email: 'demo@flykit.test', role: 'client', is_active: true, date_joined: '2026-11-10T09:00:00Z', password: 'demo1234' },
+    utilisateurs: [
+      { email: 'demo@flykit.test', nom: 'Demo', prenom: 'Test', codePays: 'BE', mdp: 'demo1234' },
     ],
-    trips: [],
-    countries: [
+    pays: [
       {
-        id: 1,
-        name: 'Japon',
-        iso_code: 'JP',
-        currency: 'Yen',
-        language: 'Japonais',
-        timezone: 'UTC+9',
-        plug_types: 'A, B',
-        safety_notes: 'Texte fictif de conseils de sécurité.\nDeuxième ligne pour tester les retours à la ligne.',
-        updated_at: STAMP,
-        required_documents: [
-          sourced({ id: 1, name: 'Passeport (exemple)', description: DEMO_NOTE }),
-          sourced({ id: 2, name: 'Billet de retour (exemple)', description: DEMO_NOTE }),
+        codePays: 'GP', nomPays: 'Guadeloupe', prise: 'C/E', conduite: 'droite', decalageHoraire: '-05:00:00',
+        langues: ['français', 'créole'], monnaie: 'euro',
+        numerosUtiles: [
+          { libelle: 'SAMU', numero: '15', categorie: 'urgence', description: 'Urgence médicale' },
+          { libelle: 'Police', numero: '17', categorie: 'urgence', description: 'Police et gendarmerie' },
         ],
-        vaccines: [
-          sourced({ id: 1, name: 'Vaccin d’exemple A', requirement: 'mandatory', notes: DEMO_NOTE }),
-          sourced({ id: 2, name: 'Vaccin d’exemple B', requirement: 'recommended', notes: DEMO_NOTE }),
-        ],
-        health_risks: [sourced({ id: 1, name: 'Maladie d’exemple', description: DEMO_NOTE })],
-        emergency_contacts: [
-          sourced({ id: 1, label: 'Police (exemple)', phone: '000 000' }),
-          sourced({ id: 2, label: 'Ambulance (exemple)', phone: '000 001' }),
-        ],
-        official_sites: [
-          { id: 1, category: 'transport', name: 'Site de transports (exemple)', url: 'https://example.org/transport', updated_at: STAMP },
-          { id: 2, category: 'administration', name: 'Site administratif (exemple)', url: 'https://example.org/admin', updated_at: STAMP },
-        ],
-        buildings: [
-          sourced({
-            id: 1,
-            kind: 'embassy',
-            name: 'Ambassade (exemple)',
-            address: '1 rue de l’Exemple, Ville fictive',
-            phone: '+00 0 000 00 00',
-            latitude: '35.676400',
-            longitude: '139.650000',
-          }),
+        vaccins: [
+          { nomVaccin: 'Hépatite A', statut: 'recommandé' },
+          { nomVaccin: 'Fièvre jaune', statut: 'selon le cas' },
         ],
       },
       {
-        id: 2,
-        name: 'Maroc',
-        iso_code: 'MA',
-        currency: 'Dirham',
-        language: 'Arabe, berbère, français',
-        timezone: 'UTC+1',
-        plug_types: 'C, E',
-        safety_notes: '',
-        updated_at: STAMP,
-        required_documents: [sourced({ id: 3, name: 'Passeport (exemple)', description: DEMO_NOTE })],
-        vaccines: [],
-        health_risks: [],
-        emergency_contacts: [sourced({ id: 3, label: 'Urgences (exemple)', phone: '000 002' })],
-        official_sites: [],
-        buildings: [],
-      },
-      {
-        id: 3,
-        name: 'Canada',
-        iso_code: 'CA',
-        currency: '',
-        language: '',
-        timezone: '',
-        plug_types: '',
-        safety_notes: '',
-        updated_at: STAMP,
-        required_documents: [],
-        vaccines: [],
-        health_risks: [],
-        emergency_contacts: [],
-        official_sites: [],
-        buildings: [],
+        codePays: 'JP', nomPays: 'Japon', prise: 'A/B', conduite: 'gauche', decalageHoraire: '08:00:00',
+        langues: ['japonais'], monnaie: 'yen',
+        numerosUtiles: [
+          { libelle: 'Police', numero: '110', categorie: 'urgence', description: 'Police' },
+          { libelle: 'Ambulance/pompiers', numero: '119', categorie: 'urgence', description: 'Ambulance et pompiers' },
+        ],
+        vaccins: [{ nomVaccin: 'Hépatite B', statut: 'recommandé' }],
       },
     ],
+    destinations: [
+      { idDestination: 3, ville: 'Pointe-à-Pitre', codeAeroport: 'PTP', codePays: 'GP', latitude: 16.27, longitude: -61.53 },
+      { idDestination: 4, ville: 'Tokyo', codeAeroport: 'HND', codePays: 'JP', latitude: 35.55, longitude: 139.78 },
+    ],
+    visas: [
+      { codePaysPasseport: 'BE', codePaysDestination: 'GP', typeVisa: 'sans visa', dureeMax: null },
+      { codePaysPasseport: 'BE', codePaysDestination: 'JP', typeVisa: 'sans visa', dureeMax: 90 },
+    ],
+    voyages: [],
+    rappels: [],
   }
 }
 
-let db = null
-
+let cache = null
 function load() {
-  if (db) return db
+  if (cache) return cache
   try {
-    const raw = localStorage.getItem(DB_KEY)
-    if (raw) {
-      db = JSON.parse(raw)
-      return db
-    }
+    cache = JSON.parse(localStorage.getItem(DB_KEY)) ?? seed()
   } catch {
-    /* stockage indisponible ou corrompu : on repart des données de départ */
+    cache = seed()
   }
-  db = seed()
-  save()
-  return db
+  return cache
 }
-
 function save() {
   try {
-    localStorage.setItem(DB_KEY, JSON.stringify(db))
+    localStorage.setItem(DB_KEY, JSON.stringify(cache))
   } catch {
-    /* les données restent en mémoire pour cette session */
+    /* stockage indisponible : les données durent le temps de la page */
   }
 }
+const clone = (value) => (value === undefined ? null : JSON.parse(JSON.stringify(value)))
+const pasTrouve = () => new ApiError(404, 'Pas trouvé.')
 
-const clone = (value) => JSON.parse(JSON.stringify(value))
-
-function publicUser(user) {
-  // eslint-disable-next-line no-unused-vars
-  const { password, ...rest } = user
-  return rest
+function publicUser({ email, nom, prenom, codePays }) {
+  return { email, nom, prenom, codePays }
 }
 
 function currentUser(token) {
-  const match = /^mock-token-(\d+)$/.exec(token ?? '')
-  const user = match && load().users.find((u) => u.id === Number(match[1]))
-  if (!user || !user.is_active) {
-    throw new ApiError(401, 'Informations d’authentification non fournies ou invalides.')
-  }
+  const email = /^mock-token-(.+)$/.exec(token ?? '')?.[1]
+  const user = email && load().utilisateurs.find((u) => u.email === email)
+  if (!user) throw new ApiError(401, 'Informations d’authentification non fournies.')
   return user
 }
 
-function requireAdmin(user) {
-  if (user.role !== 'admin') {
-    throw new ApiError(403, 'Vous n’avez pas la permission d’effectuer cette action.')
-  }
-}
-
-function tripOut(trip) {
-  const country = load().countries.find((c) => c.id === trip.country)
-  return {
-    id: trip.id,
-    country: trip.country,
-    country_name: country?.name ?? '',
-    start_date: trip.start_date,
-    end_date: trip.end_date,
-    notes: trip.notes,
-    checklist: trip.checklist,
-  }
-}
-
-function findOwnedItem(user, itemId) {
-  for (const trip of load().trips.filter((t) => t.user === user.id)) {
-    const item = trip.checklist.find((i) => i.id === itemId)
-    if (item) return { trip, item }
-  }
-  throw new ApiError(404, 'Pas trouvé.')
-}
-
-function register(body) {
-  const data = load()
-  const username = (body?.username ?? '').trim()
-  const email = (body?.email ?? '').trim()
-  const password = body?.password ?? ''
-
-  if (!username) throw new ApiError(400, 'Nom d’utilisateur : ce champ est obligatoire.')
-  if (!email) throw new ApiError(400, 'E-mail : ce champ est obligatoire.')
-  if (data.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-    throw new ApiError(400, 'Nom d’utilisateur : un utilisateur avec ce nom existe déjà.')
-  }
-  if (data.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-    throw new ApiError(400, 'E-mail : un utilisateur avec cette adresse existe déjà.')
-  }
-  if (password.length < 8) {
-    throw new ApiError(400, 'Mot de passe : ce mot de passe est trop court (8 caractères minimum).')
-  }
-  if (/^\d+$/.test(password)) {
-    throw new ApiError(400, 'Mot de passe : ce mot de passe est entièrement numérique.')
-  }
-
-  const user = {
-    id: data.nextId++,
-    username,
-    email,
-    role: 'client',
-    is_active: true,
-    date_joined: new Date().toISOString(),
-    password,
-  }
-  data.users.push(user)
-  save()
-  return { token: `mock-token-${user.id}`, user: publicUser(user) }
-}
-
-function login(body) {
-  const user = load().users.find(
-    (u) => u.username === body?.username && u.password === body?.password && u.is_active,
-  )
-  if (!user) {
-    throw new ApiError(400, 'Impossible de se connecter avec les identifiants fournis.')
-  }
-  return { token: `mock-token-${user.id}`, user: publicUser(user) }
-}
-
-function createTrip(user, body) {
-  const data = load()
-  const country = data.countries.find((c) => c.id === Number(body?.country))
-  if (!country) throw new ApiError(400, 'Pays : choisissez un pays valide.')
-  if (!body?.start_date || !body?.end_date) {
-    throw new ApiError(400, 'Départ et retour : les deux dates sont obligatoires.')
-  }
-  if (body.end_date < body.start_date) {
-    throw new ApiError(400, 'La date de retour doit être après la date de départ.')
-  }
-  const trip = {
-    id: data.nextId++,
-    user: user.id,
-    country: country.id,
-    start_date: body.start_date,
-    end_date: body.end_date,
-    notes: body.notes ?? '',
-    checklist: [],
-  }
-  data.trips.push(trip)
-  save()
-  return tripOut(trip)
+function voyageOut(voyage) {
+  const destination = load().destinations.find((d) => d.idDestination === voyage.idDestination)
+  const { idDestination, email, ...reste } = voyage // eslint-disable-line no-unused-vars
+  return { ...reste, destination }
 }
 
 export async function mockRequest(path, { method = 'GET', body, token } = {}) {
@@ -245,98 +94,119 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
   const [root, first, second] = url.pathname.split('/').filter(Boolean)
   const id = Number(first)
 
-  // ----- authentification -----
-  if (root === 'auth') {
-    if (first === 'register' && method === 'POST') return clone(register(body))
-    if (first === 'login' && method === 'POST') return clone(login(body))
-    if (first === 'logout' && method === 'POST') return null
-    if (first === 'me' && method === 'GET') return clone(publicUser(currentUser(token)))
+  // ----- comptes -----
+  if (root === 'inscription' && method === 'POST') {
+    if (data.utilisateurs.some((u) => u.email === body?.email)) {
+      throw new ApiError(400, 'E-mail : un compte existe déjà avec cette adresse.')
+    }
+    if ((body?.mdp ?? '').length < 8) throw new ApiError(400, 'Mot de passe : 8 caractères minimum.')
+    if (!body?.accepteCGU) throw new ApiError(400, 'Vous devez accepter les conditions générales d’utilisation.')
+    const user = { ...body }
+    data.utilisateurs.push(user)
+    save()
+    return clone({ token: `mock-token-${user.email}`, utilisateur: publicUser(user) })
   }
+  if (root === 'connexion' && method === 'POST') {
+    const user = data.utilisateurs.find((u) => u.email === body?.email && u.mdp === body?.mdp)
+    if (!user) throw new ApiError(400, 'Email ou mot de passe incorrect.')
+    return clone({ token: `mock-token-${user.email}`, utilisateur: publicUser(user) })
+  }
+  if (root === 'deconnexion') return null
 
-  const user = currentUser(token)
-
-  // ----- pays -----
+  // ----- infos publiques -----
+  if (root === 'pays' && !first) {
+    const search = (url.searchParams.get('search') ?? '').toLowerCase()
+    return clone(
+      data.pays
+        .filter((p) => p.nomPays.toLowerCase().includes(search) || p.codePays.toLowerCase().includes(search))
+        .map(({ codePays, nomPays }) => ({ codePays, nomPays })),
+    )
+  }
   if (root === 'pays') {
-    if (!first && method === 'GET') {
-      const search = (url.searchParams.get('search') ?? '').toLowerCase()
-      return clone(
-        data.countries
-          .filter((c) => c.name.toLowerCase().includes(search) || c.iso_code.toLowerCase().includes(search))
-          .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
-          .map(({ id: countryId, name, iso_code }) => ({ id: countryId, name, iso_code })),
-      )
-    }
-    if (first && method === 'GET') {
-      const country = data.countries.find((c) => c.iso_code.toLowerCase() === first.toLowerCase())
-      if (!country) throw new ApiError(404, 'Pas trouvé.')
-      return clone(country)
-    }
+    const pays = data.pays.find((p) => p.codePays === first.toUpperCase())
+    if (!pays) throw pasTrouve()
+    return clone(pays)
+  }
+  if (root === 'destinations') {
+    const code = (url.searchParams.get('codePays') ?? '').toUpperCase()
+    return clone(data.destinations.filter((d) => !code || d.codePays === code))
+  }
+  if (root === 'visa') {
+    const visa = data.visas.find(
+      (v) => v.codePaysPasseport === url.searchParams.get('passeport') &&
+        v.codePaysDestination === url.searchParams.get('destination'),
+    )
+    if (!visa) throw pasTrouve()
+    return clone(visa)
+  }
+  if (root === 'meteo') {
+    const destination = data.destinations.find((d) => d.idDestination === id)
+    if (!destination) throw pasTrouve()
+    const jours = Array.from({ length: 7 }, (_, i) => ({
+      date: new Date(Date.now() + i * 86400000).toISOString().slice(0, 10),
+      min: 22 + (i % 2), max: 29 + (i % 3), probaPluie: 20 * (i % 4), codeMeteo: i % 2 ? 2 : 61,
+    }))
+    return clone({ idDestination: id, ville: destination.ville, actuelle: { temperature: 27, vent: 10, codeMeteo: 1 }, jours })
   }
 
-  // ----- voyages -----
-  if (root === 'voyages') {
-    const mine = data.trips.filter((t) => t.user === user.id)
-    if (!first && method === 'GET') {
-      return clone(mine.sort((a, b) => a.start_date.localeCompare(b.start_date)).map(tripOut))
+  // ----- tout le reste demande d'être connecté -----
+  const user = currentUser(token)
+  if (root === 'moi') return clone(publicUser(user))
+
+  const mesVoyages = data.voyages.filter((v) => v.email === user.email)
+  if (root === 'voyages' && !first && method === 'GET') {
+    return clone(mesVoyages.sort((a, b) => a.dateAller.localeCompare(b.dateAller)).map(voyageOut))
+  }
+  if (root === 'voyages' && !first && method === 'POST') {
+    if (!body?.dateAller || !body?.dateRetour) throw new ApiError(400, 'Départ et retour sont obligatoires.')
+    if (body.dateRetour < body.dateAller) {
+      throw new ApiError(400, 'Retour : la date de retour doit être après la date d’aller.')
     }
-    if (!first && method === 'POST') return clone(createTrip(user, body))
-    if (first && method === 'DELETE') {
-      if (!mine.some((t) => t.id === id)) throw new ApiError(404, 'Pas trouvé.')
-      data.trips = data.trips.filter((t) => t.id !== id)
+    const voyage = { ...body, idVoyage: data.nextId++, email: user.email, budget: String(body.budget) }
+    data.voyages.push(voyage)
+    save()
+    return clone(voyageOut(voyage))
+  }
+  if (root === 'voyages' && first) {
+    const voyage = mesVoyages.find((v) => v.idVoyage === id)
+    if (!voyage) throw pasTrouve()
+    if (second === 'rappels' && method === 'GET') return clone(data.rappels.filter((r) => r.idVoyage === id))
+    if (second === 'rappels' && method === 'POST') {
+      const rappel = { idRappel: data.nextId++, idVoyage: id, description: null, estFait: false, ...body }
+      data.rappels.push(rappel)
+      save()
+      return clone(rappel)
+    }
+    if (method === 'DELETE') {
+      data.voyages = data.voyages.filter((v) => v.idVoyage !== id)
+      data.rappels = data.rappels.filter((r) => r.idVoyage !== id)
       save()
       return null
     }
   }
-
-  // ----- checklist -----
-  if (root === 'checklist') {
-    if (!first && method === 'POST') {
-      const trip = data.trips.find((t) => t.id === Number(body?.trip) && t.user === user.id)
-      if (!trip) throw new ApiError(400, 'Ce voyage ne vous appartient pas.')
-      const label = (body?.label ?? '').trim()
-      if (!label) throw new ApiError(400, 'Tâche : ce champ ne peut être vide.')
-      const item = { id: data.nextId++, trip: trip.id, label, done: false }
-      trip.checklist.push(item)
+  if (root === 'rappels' && first) {
+    const rappel = data.rappels.find((r) => r.idRappel === id && mesVoyages.some((v) => v.idVoyage === r.idVoyage))
+    if (!rappel) throw pasTrouve()
+    if (method === 'PATCH') {
+      Object.assign(rappel, body)
       save()
-      return clone(item)
+      return clone(rappel)
     }
-    if (first && method === 'PATCH') {
-      const { item } = findOwnedItem(user, id)
-      if (typeof body?.done === 'boolean') item.done = body.done
-      if (typeof body?.label === 'string' && body.label.trim()) item.label = body.label.trim()
-      save()
-      return clone(item)
-    }
-    if (first && method === 'DELETE') {
-      const { trip, item } = findOwnedItem(user, id)
-      trip.checklist = trip.checklist.filter((i) => i.id !== item.id)
+    if (method === 'DELETE') {
+      data.rappels = data.rappels.filter((r) => r !== rappel)
       save()
       return null
     }
   }
-
-  // ----- utilisateurs (administrateurs) -----
-  if (root === 'utilisateurs') {
-    requireAdmin(user)
-    if (!first && method === 'GET') return clone(data.users.map(publicUser))
-    const target = data.users.find((u) => u.id === id)
-    if (first && !target) throw new ApiError(404, 'Pas trouvé.')
-    if (first && method === 'PATCH') {
-      if (['client', 'admin'].includes(body?.role)) target.role = body.role
-      if (typeof body?.is_active === 'boolean') target.is_active = body.is_active
-      save()
-      return clone(publicUser(target))
-    }
-    if (first && method === 'DELETE') {
-      if (target.id === user.id) {
-        throw new ApiError(400, 'Vous ne pouvez pas supprimer votre propre compte.')
-      }
-      data.users = data.users.filter((u) => u.id !== target.id)
-      data.trips = data.trips.filter((t) => t.user !== target.id)
-      save()
-      return null
-    }
+  if (root === 'vols') {
+    return clone({
+      niveauPrix: 'normal', prixLePlusBas: 640, lienGoogleFlights: null, depuisCache: false,
+      vols: [
+        { prix: 640, dureeTotale: 545, escales: 0, compagnies: ['Corsair'], aeroportDepart: 'ORY', aeroportArrivee: url.searchParams.get('arrivee') },
+        { prix: 944, dureeTotale: 2030, escales: 1, compagnies: ['Air Canada'], aeroportDepart: 'BRU', aeroportArrivee: url.searchParams.get('arrivee') },
+      ],
+    })
   }
 
-  throw new ApiError(404, 'Pas trouvé.')
+  throw pasTrouve()
 }

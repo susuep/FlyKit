@@ -1,6 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
-import Admin from './pages/Admin'
 import CountryDetail from './pages/CountryDetail'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -17,7 +16,7 @@ export default function App() {
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route
-          path="pays/:iso"
+          path="pays/:code"
           element={
             <ProtectedRoute>
               <CountryDetail />
@@ -29,14 +28,6 @@ export default function App() {
           element={
             <ProtectedRoute>
               <MyTrips />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="administration"
-          element={
-            <ProtectedRoute role="admin">
-              <Admin />
             </ProtectedRoute>
           }
         />

@@ -3,7 +3,7 @@ import { USE_MOCK } from '../api/client'
 import { useAuth } from '../context/useAuth'
 
 export default function Layout() {
-  const { user, isAdmin, logout } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -16,8 +16,8 @@ export default function Layout() {
       <div className="airmail" aria-hidden="true" />
       {USE_MOCK && (
         <p className="demo-banner">
-          Mode démonstration : données fictives, aucun back-end utilisé. Comptes de test :
-          demo / demo1234 (client) et admin / admin1234 (administrateur).
+          Mode démonstration : données fictives, aucun back-end utilisé. Compte de test :
+          demo@flykit.test / demo1234.
         </p>
       )}
       <header className="site-header">
@@ -29,8 +29,7 @@ export default function Layout() {
             {user ? (
               <>
                 <NavLink to="/voyages">Mes voyages</NavLink>
-                {isAdmin && <NavLink to="/administration">Administration</NavLink>}
-                <span className="nav-user">{user.username}</span>
+                <span className="nav-user">{user.prenom}</span>
                 <button type="button" className="link-button" onClick={handleLogout}>
                   Se déconnecter
                 </button>

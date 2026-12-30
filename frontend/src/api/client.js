@@ -6,7 +6,6 @@ export { ApiError }
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
-export const ADMIN_URL = API_URL.replace(/\/api\/?$/, '') + '/admin/'
 
 const TOKEN_KEY = 'flykit_token'
 
@@ -35,13 +34,20 @@ export const tokenStore = {
 }
 
 const FIELD_LABELS = {
-  username: 'Nom d’utilisateur',
+  nom: 'Nom',
+  prenom: 'Prénom',
   email: 'E-mail',
-  password: 'Mot de passe',
-  start_date: 'Départ',
-  end_date: 'Retour',
-  country: 'Pays',
-  label: 'Tâche',
+  mdp: 'Mot de passe',
+  codePays: 'Nationalité',
+  accepteCGU: 'Conditions d’utilisation',
+  dateAller: 'Départ',
+  dateRetour: 'Retour',
+  budget: 'Budget',
+  nbVoyageurs: 'Voyageurs',
+  aeroportDepart: 'Aéroport de départ',
+  idDestination: 'Destination',
+  nomRappel: 'Tâche',
+  dateRappel: 'Date',
 }
 
 function flatten(data) {

@@ -291,6 +291,7 @@ input[type='email'],
 input[type='password'],
 input[type='search'],
 input[type='date'],
+input[type='number'],
 select {
   font: inherit;
   color: var(--ink);
@@ -581,4 +582,38 @@ tbody th {
   font-size: 0.9rem;
   text-align: center;
   max-width: none;
+}
+
+/* ---------- ajouts : inscription, météo, vols ---------- */
+.checkbox-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.meteo-jours,
+.vols {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.meteo-jours li,
+.vols li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #dde3ea;
+}
+
+.meteo-date {
+  min-width: 11rem;
+  font-weight: 600;
+}
+
+.vols .prix {
+  min-width: 5rem;
+  font-weight: 700;
 }

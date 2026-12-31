@@ -1,6 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import TripProvider from './context/TripProvider'
+import Admin from './pages/Admin'
 import Budget from './pages/Budget'
 import CountryDetail from './pages/CountryDetail'
 import Home from './pages/Home'
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="portefeuille" element={<Portefeuille />} />
           <Route path="voyages" element={<MyTrips />} />
           <Route path="pays/:code" element={<CountryDetail />} />
+          <Route path="admin" element={<Admin />} />
           <Route path="profil" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Route>

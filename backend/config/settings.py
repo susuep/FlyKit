@@ -159,3 +159,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # ===== cle SerpApi (recherche de vols) =====
 # elle vient du fichier .env (jamais dans le code ni sur Git)
 SERPAPI_KEY = os.environ.get('SERPAPI_KEY', '')
+
+# comptes autorisés à gérer les numéros d'urgence
+ADMIN_EMAILS = [e.strip().lower() for e in __import__('os').environ.get('ADMIN_EMAILS', '').split(',') if e.strip()]

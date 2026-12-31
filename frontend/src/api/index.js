@@ -58,3 +58,14 @@ export const volsApi = {
         `&date=${date}${retour ? `&retour=${retour}` : ''}`,
     ),
 }
+
+export const adminApi = {
+  stats: () => request('/admin/stats/'),
+  infos: (code) => request(`/admin/pays/${code}/infos/`),
+  modifierInfos: (code, body) => request(`/admin/pays/${code}/infos/`, { method: 'PATCH', body }),
+  pays: () => request('/pays/', { auth: false }),
+  numeros: (code) => request(`/admin/pays/${code}/numeros/`),
+  ajouter: (code, body) => request(`/admin/pays/${code}/numeros/`, { method: 'POST', body }),
+  modifier: (id, body) => request(`/admin/numeros/${id}/`, { method: 'PATCH', body }),
+  supprimer: (id) => request(`/admin/numeros/${id}/`, { method: 'DELETE' }),
+}

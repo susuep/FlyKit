@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from .admin_numeros import est_admin
 from .models import (
     Concerne, Depense, Destination, Document, NumeroUtile, Pays, Profil, Rappel,
     Utilisateur, Visa, Voyage,
@@ -19,11 +20,15 @@ class UtilisateurSerializer(serializers.ModelSerializer):
     """Ce qu'on montre d'un utilisateur (jamais le mot de passe).
     L'email ne peut pas etre modifie (c'est l'identifiant du compte)."""
     codePays = serializers.SerializerMethodField()
+    estAdmin = serializers.SerializerMethodField()
 
     class Meta:
         model = Utilisateur
-        fields = ['nom', 'prenom', 'email', 'codePays']
+        fields = ['nom', 'prenom', 'email', 'codePays', 'estAdmin']
         read_only_fields = ['email']
+
+    def get_estAdmin(self, utilisateur):
+        return est_admin(utilisateur)
 
     def get_codePays(self, utilisateur):
         # la nationalite est dans la table profil

@@ -34,7 +34,7 @@ export default function Layout() {
           </span>
           FlyKit
         </Link>
-        {ONGLETS.map((onglet) => (
+        {[...ONGLETS, ...(user?.estAdmin ? [{ lien: '/admin', nom: 'Admin', icone: 'document' }] : [])].map((onglet) => (
           <NavLink
             key={onglet.lien}
             to={onglet.lien}

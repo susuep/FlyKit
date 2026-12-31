@@ -65,7 +65,7 @@ export function LigneVisa({ passeport, pays }) {
 }
 
 /** La carte "Vaccins & sante" avec les vaccins ranges par statut. */
-export function CarteVaccins({ pays, children }) {
+export function CarteVaccins({ pays, children, className = '' }) {
   const groupes = [
     ['Obligatoires', 'obligatoire'],
     ['Recommandés', 'recommandé'],
@@ -75,7 +75,7 @@ export function CarteVaccins({ pays, children }) {
     .filter(([, , liste]) => liste.length > 0)
 
   return (
-    <section className="carte">
+    <section className={`carte ${className}`}>
       <h2>
         <Icone nom="sante" taille={20} couleur="var(--orange-vif)" />
         Vaccins & santé
@@ -102,7 +102,7 @@ export function CarteVaccins({ pays, children }) {
 }
 
 /** La grille des infos pratiques (langues, monnaie, decalage, prises, conduite, urgences). */
-export function FaitsPays({ pays, lienUrgences }) {
+export function FaitsPays({ pays, lienUrgences, className = '' }) {
   const urgence = pays.numerosUtiles[0]
   const faits = [
     ['Langues', pays.langues.join(', ')],
@@ -113,7 +113,7 @@ export function FaitsPays({ pays, lienUrgences }) {
   ].filter(([, valeur]) => valeur)
 
   return (
-    <div className="faits">
+    <div className={`faits ${className}`}>
       {faits.map(([titre, valeur]) => (
         <div key={titre} className="fait">
           <span className="petit">{titre}</span>
@@ -131,7 +131,7 @@ export function FaitsPays({ pays, lienUrgences }) {
 }
 
 /** Les conseils "Bon a savoir", que je deduis des infos du pays. */
-export function BonASavoir({ pays }) {
+export function BonASavoir({ pays, className = '' }) {
   const conseils = []
   const prises = (pays.prise ?? '').split('/').map((p) => p.trim())
   if (pays.prise && pays.prise !== 'inconnu' && !prises.some((p) => PRISES_BELGES.includes(p))) {
@@ -147,7 +147,7 @@ export function BonASavoir({ pays }) {
   conseils.push('Garde une copie de tes documents dans ton portefeuille FlyKit.')
 
   return (
-    <section className="carte">
+    <section className={`carte ${className}`}>
       <h2>Bon à savoir</h2>
       {conseils.map((c) => (
         <div key={c} className="conseil">

@@ -55,7 +55,7 @@ export default function Infos() {
       {!pays && <p className="statut">Chargement des infos du pays…</p>}
       {pays && (
         <>
-          <section className="carte">
+          <section className="carte demi">
             <h2>
               <Icone nom="document" taille={20} couleur="var(--bleu)" />
               Documents
@@ -77,7 +77,7 @@ export default function Infos() {
             </Link>
           </section>
 
-          <CarteVaccins pays={pays}>
+          <CarteVaccins pays={pays} className="demi">
             <button type="button" className="bouton pointille petit-bouton" onClick={rappelVaccins}>
               Ajouter un rappel au calendrier
             </button>

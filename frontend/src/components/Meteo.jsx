@@ -49,7 +49,8 @@ export default function MeteoVille({ idDestination }) {
   const largeur = Math.max(haut - bas, 1)
 
   return (
-    <>
+    <div className="bloc-meteo">
+      <div className="pile">
       <section className="carte-nuit">
         <div className="petit">En ce moment à {meteo.ville}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -81,6 +82,7 @@ export default function MeteoVille({ idDestination }) {
           </div>
         </div>
       )}
+      </div>
 
       <section className="carte">
         <h2>Les 7 prochains jours</h2>
@@ -113,6 +115,6 @@ export default function MeteoVille({ idDestination }) {
           </div>
         ))}
       </section>
-    </>
+    </div>
   )
 }

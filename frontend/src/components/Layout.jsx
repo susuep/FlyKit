@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/useAuth'
 import { USE_MOCK } from '../api/client'
 import Icone from './Icone'
 
@@ -15,6 +16,7 @@ const ONGLETS = [
 /** La coquille de l'appli quand on est connecte : l'ecran + la barre d'onglets. */
 export default function Layout() {
   const { pathname } = useLocation()
+  const { user } = useAuth()
   const allume = (onglet, isActive) => isActive || (onglet.aussi ?? []).some((debut) => pathname.startsWith(debut))
   return (
     <div className="app">
@@ -25,6 +27,13 @@ export default function Layout() {
         <Outlet />
       </main>
       <nav aria-label="Navigation principale" className="onglets">
+        {/* sur ordinateur, la barre passe en haut avec le logo a gauche et mon profil a droite */}
+        <Link to="/" className="logo-site seulement-ordi">
+          <span className="logo-avion petit-logo" aria-hidden="true">
+            <Icone nom="avion" taille={18} />
+          </span>
+          FlyKit
+        </Link>
         {ONGLETS.map((onglet) => (
           <NavLink
             key={onglet.lien}
@@ -36,6 +45,9 @@ export default function Layout() {
             <span>{onglet.nom}</span>
           </NavLink>
         ))}
+        <Link to="/profil" className="rond plein seulement-ordi" aria-label="Mon profil">
+          {user?.prenom.charAt(0).toUpperCase()}
+        </Link>
       </nav>
     </div>
   )

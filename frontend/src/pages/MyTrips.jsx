@@ -85,7 +85,7 @@ export default function MyTrips() {
       {voyages === null && <p className="statut">Chargement…</p>}
       {voyages?.length === 0 && <p className="statut">Pas encore de voyage : appuie sur + ou compare des vols depuis l’accueil.</p>}
       {(voyages ?? []).map((v) => (
-        <article key={v.idVoyage} className={v.idVoyage === voyage?.idVoyage ? 'vol meilleur' : 'vol'}>
+        <article key={v.idVoyage} className={v.idVoyage === voyage?.idVoyage ? 'vol meilleur demi' : 'vol demi'}>
           <div className="vol-haut">
             <div>
               <h2 style={{ fontSize: 18 }}>{v.destination.ville}</h2>

@@ -159,7 +159,7 @@ export default function Budget() {
         />
       )}
 
-      <section className="carte-nuit">
+      <section className="carte-nuit demi">
         <div className="petit">Dépensé</div>
         <div>
           <span className="grand-chiffre">{euros(total / 100)}</span> <span className="petit">sur {euros(budget / 100)}</span>
@@ -181,7 +181,7 @@ export default function Budget() {
       {!pret && <p className="statut">Chargement des dépenses…</p>}
 
       {pret && parCategorie.length > 0 && (
-        <section className="carte">
+        <section className="carte demi">
           <h2>Par catégorie</h2>
           {parCategorie.map(([categorie, montant]) => (
             <div key={categorie} className="categorie">
@@ -198,7 +198,7 @@ export default function Budget() {
       )}
 
       {pret && (
-        <section className="carte">
+        <section className="carte demi">
           <h2>Mes dépenses</h2>
           {depenses.length === 0 && <p className="statut">Aucune dépense pour l’instant. Appuie sur + pour en ajouter une.</p>}
           {depenses.map((d) => (

@@ -161,7 +161,7 @@ export default function Planning() {
         </form>
       )}
 
-      <section className="carte">
+      <section className="carte demi">
         <div className="ligne">
           <button type="button" className="rond" aria-label="Mois précédent" onClick={() => changerMois(-1)}>
             <Icone nom="retour" />
@@ -183,6 +183,7 @@ export default function Planning() {
       </section>
 
       {etat.erreur && <p className="erreur" role="alert">{etat.erreur}</p>}
+      <div className="pile demi">
       <h2 style={{ fontSize: 18 }}>À venir</h2>
       {etat.id !== idVoyage && <p className="statut">Chargement…</p>}
       {elements.map((el) =>
@@ -205,6 +206,7 @@ export default function Planning() {
           </div>
         ),
       )}
+      </div>
     </div>
   )
 }

@@ -43,14 +43,14 @@ export default function CountryDetail() {
   return (
     <div className="ecran">
       <Entete retour="/voyages" titre={pays.nomPays} sousTitre="Fiche pays" />
-      <section className="carte">
+      <section className="carte demi">
         <h2>Visa</h2>
         <LigneVisa passeport={user.codePays} pays={pays} />
       </section>
-      <CarteVaccins pays={pays} />
+      <CarteVaccins pays={pays} className="demi" />
       <h2 style={{ fontSize: 18 }}>Infos pratiques</h2>
-      <FaitsPays pays={pays} />
-      <BonASavoir pays={pays} />
+      <FaitsPays pays={pays} className="demi" />
+      <BonASavoir pays={pays} className="demi" />
       <h2 style={{ fontSize: 18 }}>Numéros utiles</h2>
       <ListeUrgences pays={pays} />
 
@@ -69,7 +69,7 @@ export default function CountryDetail() {
       )}
       {idVille ? <MeteoVille idDestination={idVille} /> : <p className="statut">Aucun aéroport enregistré pour ce pays.</p>}
 
-      <section className="carte">
+      <section className="carte demi">
         <h2>Tu pars ?</h2>
         <AddTripForm destinations={destinations} />
       </section>

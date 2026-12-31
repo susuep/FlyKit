@@ -204,12 +204,12 @@ export default function Home() {
           <h1 className="grand">Bonjour {user.prenom}</h1>
           <p className="sous-titre">Où veux-tu partir ?</p>
         </div>
-        <Link to="/profil" className="rond plein" aria-label="Mon profil">
+        <Link to="/profil" className="rond plein seulement-mobile" aria-label="Mon profil">
           {user.prenom.charAt(0).toUpperCase()}
         </Link>
       </header>
 
-      <form className="carte formulaire" onSubmit={comparer}>
+      <form className="carte formulaire demi" onSubmit={comparer}>
         <div className="champ">
           <label htmlFor="vol-depart">Départ</label>
           <input type="text" required placeholder="BRU ou BRU,CRL,CDG" {...champ('depart')} />
@@ -234,7 +234,8 @@ export default function Home() {
         </button>
       </form>
 
-      {prochain && <CompteARebours voyage={voyage} />}
+      <div className="pile demi">
+        {prochain && <CompteARebours voyage={voyage} />}
 
       <nav className="tuiles" aria-label="Préparer mon voyage">
         {TUILES.map((t) => (
@@ -248,6 +249,7 @@ export default function Home() {
       <Link to="/voyages" className="bouton pointille">
         Mes voyages
       </Link>
+      </div>
     </div>
   )
 }

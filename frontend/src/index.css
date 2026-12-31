@@ -56,6 +56,8 @@ select {
 
 /* ===== l'appli : une colonne de telephone, centree sur ordinateur ===== */
 .app {
+  display: flex;
+  flex-direction: column;
   max-width: 480px;
   min-height: 100vh;
   margin: 0 auto;
@@ -897,4 +899,204 @@ a.fait b {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* une pile d'elements les uns sous les autres (utile pour les colonnes sur ordinateur) */
+.pile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.bloc-meteo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.seulement-ordi {
+  display: none !important;
+}
+.logo-site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--titre);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--nuit);
+  text-decoration: none;
+  margin-right: auto;
+}
+.logo-site:hover {
+  color: var(--nuit);
+}
+.logo-avion.petit-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+/* ===================================================================
+   VERSION SITE (ordinateur et tablette en paysage, 900 px et plus)
+   - la barre d'onglets devient un menu en haut avec le logo
+   - le contenu prend toute la largeur, en 2 colonnes
+   =================================================================== */
+@media (min-width: 900px) {
+  body {
+    background: var(--fond);
+  }
+  .app {
+    max-width: none;
+    box-shadow: none !important;
+  }
+  .seulement-ordi {
+    display: flex !important;
+  }
+  .seulement-mobile {
+    display: none !important;
+  }
+
+  /* le menu du haut */
+  .onglets {
+    order: -1; /* je le place avant le contenu */
+    position: sticky;
+    top: 0;
+    left: auto;
+    transform: none;
+    max-width: none;
+    height: 72px;
+    padding: 0 max(32px, calc((100% - 1120px) / 2));
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    border-top: none;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .onglet {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 16px;
+    min-height: 44px;
+    border-radius: 22px;
+  }
+  .onglet svg {
+    width: 20px;
+    height: 20px;
+  }
+  .onglet:hover {
+    background: var(--trait);
+    color: var(--nuit);
+  }
+  .onglet.active {
+    background: var(--bleu-clair);
+    color: var(--bleu-fonce);
+  }
+  .onglets .rond {
+    margin-left: 12px;
+  }
+
+  /* le contenu : 2 colonnes, centre, 1120 px maximum */
+  .ecran {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    max-width: 1184px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+  .ecran > * {
+    grid-column: 1 / -1; /* par defaut un element prend toute la largeur */
+  }
+  .ecran > .demi {
+    grid-column: auto; /* ...sauf ceux marques "demi" qui prennent une colonne */
+  }
+  .entete h1 {
+    font-size: 30px;
+  }
+  .entete .grand {
+    font-size: 38px;
+  }
+  .sous-titre {
+    font-size: 17px;
+  }
+  .carte,
+  .vol,
+  .liste {
+    padding: 20px;
+    border-radius: 20px;
+  }
+  .carte-nuit {
+    padding: 26px;
+  }
+  .grand-chiffre {
+    font-size: 48px;
+  }
+  .tuile {
+    padding: 18px;
+    font-size: 15px;
+    gap: 10px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .tuile:hover {
+    transform: translateY(-2px);
+  }
+  .liste {
+    padding: 4px 20px;
+  }
+  .bloc-meteo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .bloc-meteo > :last-child {
+    grid-column: 1 / -1;
+  }
+  .bouton {
+    cursor: pointer;
+  }
+
+  /* connexion : le haut sombre devient la moitie gauche de l'ecran */
+  .accueil-connexion {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+  }
+  .haut-connexion {
+    grid-row: 1 / 3;
+    border-radius: 0;
+    justify-content: center;
+    padding: 64px max(48px, 8vw);
+  }
+  .haut-connexion h1 {
+    font-size: 64px;
+  }
+  .haut-connexion p {
+    font-size: 20px;
+    max-width: 420px;
+  }
+  .logo-avion {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+  }
+  .ecran.sans-onglets {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    padding: 48px 32px;
+    align-self: center;
+    justify-self: center;
+    align-items: stretch; /* les champs prennent toute la largeur du formulaire */
+  }
+  .accueil-connexion .bas-connexion {
+    padding-top: 0;
+  }
 }

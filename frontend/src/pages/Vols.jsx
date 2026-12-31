@@ -40,7 +40,7 @@ function avecBadges(vols) {
 function CarteVol({ vol }) {
   const compagnie = vol.compagnies[0] ?? '?'
   return (
-    <article className={vol.meilleur ? 'vol meilleur' : 'vol'}>
+    <article className={vol.meilleur ? 'vol meilleur demi' : 'vol demi'}>
       <div className="vol-haut">
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {vol.meilleur && <span className="badge pastille bleu">Meilleur rapport qualité-prix</span>}
@@ -104,7 +104,7 @@ function EnregistrerVoyage({ recherche }) {
   }
 
   return (
-    <form className="carte formulaire" onSubmit={enregistrer}>
+    <form className="carte formulaire demi" onSubmit={enregistrer}>
       <h2>Tu pars ?</h2>
       <p className="statut">Enregistre ce voyage pour préparer tes documents, ton budget et ton planning.</p>
       <div className="champ">

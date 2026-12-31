@@ -14,8 +14,8 @@ export default function InfosPratiques() {
       {voyage && !pays && <p className="statut">Chargement…</p>}
       {pays && (
         <>
-          <FaitsPays pays={pays} lienUrgences="/infos/urgences" />
-          <BonASavoir pays={pays} />
+          <FaitsPays pays={pays} lienUrgences="/infos/urgences" className="demi" />
+          <BonASavoir pays={pays} className="demi" />
         </>
       )}
     </div>

@@ -11,7 +11,7 @@ const TYPES = ['identité', 'visa', 'assurance', 'billet', 'santé', 'autre']
 /** La carte sombre façon "carte d'embarquement" pour le prochain voyage. */
 function CarteEmbarquement({ voyage }) {
   return (
-    <section className="carte-nuit" aria-label="Mon prochain vol">
+    <section className="carte-nuit demi" aria-label="Mon prochain vol">
       <div className="petit">Carte d’embarquement · {voyage.destination.ville}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="grand-chiffre">{voyage.aeroportDepart}</span>
@@ -97,6 +97,7 @@ export default function Portefeuille() {
         sousTitre={docs ? `${docs.length} document${docs.length > 1 ? 's' : ''}` : ''}
       />
       {prochain && <CarteEmbarquement voyage={voyage} />}
+      <div className="pile demi">
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
       {docs === null && <p className="statut">Chargement…</p>}
       {docs?.length === 0 && <p className="statut">Ton portefeuille est vide. Ajoute ton passeport, tes billets, ton assurance…</p>}
@@ -136,6 +137,8 @@ export default function Portefeuille() {
         )
       })}
 
+      </div>
+      <div className="pile demi">
       {!ajout && (
         <button type="button" className="bouton" onClick={() => setAjout(true)}>
           Scanner un document
@@ -188,6 +191,7 @@ export default function Portefeuille() {
           </button>
         </form>
       )}
+      </div>
     </div>
   )
 }

@@ -31,3 +31,36 @@ export function formatDuree(minutes) {
   if (!minutes && minutes !== 0) return ''
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
 }
+
+/** 1234.5 -> « 1 234,50 € » */
+export function euros(n) {
+  return Number(n).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' })
+}
+
+/** « 2027-07-10... » -> objet Date a minuit (heure locale), pour compter les jours */
+export function dateLocale(value) {
+  const [a, m, j] = jourSeulement(value).split('-').map(Number)
+  return new Date(a, m - 1, j)
+}
+
+/** Nombre de jours entre aujourd'hui et une date (negatif si elle est passee) */
+export function joursAvant(value) {
+  const aujourdhui = new Date()
+  aujourdhui.setHours(0, 0, 0, 0)
+  return Math.round((dateLocale(value) - aujourdhui) / 86400000)
+}
+
+/** Nombre de jours d'un sejour (aller et retour compris) */
+export function dureeSejour(aller, retour) {
+  return Math.round((dateLocale(retour) - dateLocale(aller)) / 86400000) + 1
+}
+
+/** « 2027-07-10 » -> « 10 juil. » */
+export function dateCourte(value) {
+  return dateLocale(value).toLocaleDateString('fr-BE', { day: 'numeric', month: 'short' })
+}
+
+/** « 2027-02-10 07:05 » -> « 07:05 » */
+export function heureSeule(value) {
+  return value ? value.slice(11, 16) : ''
+}

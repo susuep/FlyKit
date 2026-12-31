@@ -23,6 +23,7 @@ export const countriesApi = {
 export const tripsApi = {
   list: () => request('/voyages/'),
   create: (body) => request('/voyages/', { method: 'POST', body }),
+  update: (id, body) => request(`/voyages/${id}/`, { method: 'PATCH', body }),
   remove: (id) => request(`/voyages/${id}/`, { method: 'DELETE' }),
 }
 

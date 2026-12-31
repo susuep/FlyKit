@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom'
 
 export default function NotFound() {
   return (
-    <section className="narrow">
+    <div className="ecran">
       <h1>Page introuvable</h1>
-      <p>Cette adresse ne mène nulle part.</p>
-      <Link to="/">Retour à l’accueil</Link>
-    </section>
+      <p className="statut">Cette adresse ne mène nulle part.</p>
+      <Link to="/" className="bouton">
+        Retour à l’accueil
+      </Link>
+    </div>
   )
 }

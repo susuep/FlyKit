@@ -120,6 +120,10 @@ GET /api/visa/?passeport=BE&destination=JP
 { "codePaysPasseport": "BE", "codePaysDestination": "JP", "typeVisa": "sans visa", "dureeMax": 90 }
 ```
 
+`territoireDe` : pour un territoire (Guadeloupe, Martinique, Porto Rico...), le Passport Index n'a pas
+de ligne : j'utilise les règles du pays dont il dépend, et `territoireDe` donne ce pays (ex : `"FR"`).
+Pour un vrai pays, `territoireDe` vaut `null`.
+
 ## 3. Voyages
 
 | Méthode | URL | Rôle |

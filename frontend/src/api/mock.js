@@ -5,7 +5,7 @@
  */
 import { ApiError } from './errors'
 
-const DB_KEY = 'flykit_mock_db_v2'
+const DB_KEY = 'flykit_mock_db_v3'
 const DELAY_MS = 150
 
 function seed() {
@@ -45,8 +45,22 @@ function seed() {
       { codePaysPasseport: 'BE', codePaysDestination: 'GP', typeVisa: 'sans visa', dureeMax: null },
       { codePaysPasseport: 'BE', codePaysDestination: 'JP', typeVisa: 'sans visa', dureeMax: 90 },
     ],
-    voyages: [],
-    rappels: [],
+    // un voyage d'exemple pour que la demo ne soit pas vide
+    voyages: [
+      {
+        idVoyage: 1, email: 'demo@flykit.test', idDestination: 3, aeroportDepart: 'BRU', nbVoyageurs: 2,
+        dateAller: '2027-07-10T00:00:00+02:00', dateRetour: '2027-07-24T00:00:00+02:00', budget: '1500.00',
+      },
+    ],
+    rappels: [
+      { idRappel: 1, idVoyage: 1, nomRappel: 'Réserver l’hôtel', dateRappel: '2027-03-01', description: null, estFait: true },
+      { idRappel: 2, idVoyage: 1, nomRappel: 'Faire mes vaccins', dateRappel: '2027-05-29', description: null, estFait: false },
+      { idRappel: 3, idVoyage: 1, nomRappel: 'Préparer la valise', dateRappel: '2027-07-08', description: null, estFait: false },
+    ],
+    depenses: [
+      { idDepense: 1, idVoyage: 1, libelle: 'Billets d’avion', montant: '620.00', categorie: 'transport', dateDepense: '2027-01-15T12:00:00+01:00' },
+    ],
+    documents: [],
   }
 }
 
@@ -220,6 +234,11 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
       save()
       return clone(rappel)
     }
+    if (method === 'PATCH') {
+      Object.assign(voyage, body)
+      save()
+      return clone(voyageOut(voyage))
+    }
     if (method === 'DELETE') {
       data.voyages = data.voyages.filter((v) => v.idVoyage !== id)
       data.rappels = data.rappels.filter((r) => r.idVoyage !== id)
@@ -246,9 +265,11 @@ export async function mockRequest(path, { method = 'GET', body, token } = {}) {
   if (root === 'vols') {
     return clone({
       niveauPrix: 'normal', prixLePlusBas: 640, lienGoogleFlights: null, depuisCache: false,
+      fourchetteHabituelle: [600, 900],
       vols: [
-        { prix: 640, dureeTotale: 545, escales: 0, compagnies: ['Corsair'], aeroportDepart: 'ORY', aeroportArrivee: url.searchParams.get('arrivee') },
-        { prix: 944, dureeTotale: 2030, escales: 1, compagnies: ['Air Canada'], aeroportDepart: 'BRU', aeroportArrivee: url.searchParams.get('arrivee') },
+        { prix: 640, dureeTotale: 545, escales: 0, compagnies: ['Corsair'], aeroportDepart: 'ORY', heureDepart: `${url.searchParams.get('date')} 10:35`, aeroportArrivee: url.searchParams.get('arrivee'), heureArrivee: `${url.searchParams.get('date')} 14:40` },
+        { prix: 712, dureeTotale: 610, escales: 1, compagnies: ['Air France'], aeroportDepart: 'BRU', heureDepart: `${url.searchParams.get('date')} 07:05`, aeroportArrivee: url.searchParams.get('arrivee'), heureArrivee: `${url.searchParams.get('date')} 11:15` },
+        { prix: 944, dureeTotale: 2030, escales: 1, compagnies: ['Air Canada'], aeroportDepart: 'BRU', heureDepart: `${url.searchParams.get('date')} 09:50`, aeroportArrivee: url.searchParams.get('arrivee'), heureArrivee: `${url.searchParams.get('date')} 23:40` },
       ],
     })
   }

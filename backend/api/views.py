@@ -107,6 +107,23 @@ class DestinationListeView(generics.ListAPIView):
         return destinations
 
 
+# Le Passport Index ne contient que les pays souverains : pour un territoire (Guadeloupe,
+# Martinique, Porto Rico...), j'utilise les regles du pays dont il depend.
+# C'est une approximation (certains territoires ont leurs propres regles), donc je le signale
+# dans la reponse avec "territoireDe" pour que le front affiche un avertissement.
+TERRITOIRES = {
+    'GP': 'FR', 'MQ': 'FR', 'GF': 'FR', 'RE': 'FR', 'YT': 'FR', 'BL': 'FR', 'MF': 'FR', 'PM': 'FR',
+    'NC': 'FR', 'PF': 'FR', 'WF': 'FR', 'TF': 'FR',
+    'AI': 'GB', 'BM': 'GB', 'FK': 'GB', 'GG': 'GB', 'GI': 'GB', 'GS': 'GB', 'IM': 'GB', 'IO': 'GB',
+    'JE': 'GB', 'KY': 'GB', 'MS': 'GB', 'PN': 'GB', 'SH': 'GB', 'TC': 'GB', 'VG': 'GB',
+    'AS': 'US', 'GU': 'US', 'MP': 'US', 'PR': 'US', 'UM': 'US', 'VI': 'US',
+    'AW': 'NL', 'BQ': 'NL', 'CW': 'NL', 'SX': 'NL',
+    'CC': 'AU', 'CX': 'AU', 'HM': 'AU', 'NF': 'AU',
+    'CK': 'NZ', 'NU': 'NZ', 'TK': 'NZ',
+    'FO': 'DK', 'GL': 'DK', 'AX': 'FI', 'BV': 'NO', 'SJ': 'NO',
+}
+
+
 class VisaView(APIView):
     """GET /api/visa/?passeport=BE&destination=JP : faut-il un visa ?"""
     permission_classes = [permissions.AllowAny]
@@ -116,8 +133,21 @@ class VisaView(APIView):
         destination = request.query_params.get('destination', '').upper()
         if not passeport or not destination:
             raise ValidationError('Indiquez ?passeport=XX&destination=YY (codes pays à 2 lettres).')
-        visa = get_object_or_404(Visa, codePaysPasseport=passeport, codePaysDestination=destination)
-        return Response(VisaSerializer(visa).data)
+        # pour un territoire, je regarde les regles de son pays (pour le passeport et la destination)
+        passeport_regle = TERRITOIRES.get(passeport, passeport)
+        destination_regle = TERRITOIRES.get(destination, destination)
+        if passeport_regle == destination_regle:
+            # ex : passeport francais vers la Guadeloupe -> c'est chez soi
+            return Response({'typeVisa': 'sans visa', 'dureeMax': None,
+                             'codePaysPasseport': passeport, 'codePaysDestination': destination,
+                             'territoireDe': destination_regle if destination_regle != destination else None})
+        visa = get_object_or_404(Visa, codePaysPasseport=passeport_regle, codePaysDestination=destination_regle)
+        donnees = VisaSerializer(visa).data
+        # je renvoie les codes demandes, et je precise si j'ai utilise les regles d'un autre pays
+        donnees['codePaysPasseport'] = passeport
+        donnees['codePaysDestination'] = destination
+        donnees['territoireDe'] = destination_regle if destination_regle != destination else None
+        return Response(donnees)
 
 
 # ===== voyages =====

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { countriesApi } from '../api'
+import Icone from '../components/Icone'
 import { useAuth } from '../context/useAuth'
 
 export default function Register() {
@@ -44,74 +45,40 @@ export default function Register() {
   }
 
   return (
-    <section className="narrow">
-      <h1>Créer un compte</h1>
-      <form className="form" onSubmit={handleSubmit}>
-        <div className="field">
-          <label htmlFor="prenom">Prénom</label>
-          <input
-            id="prenom"
-            type="text"
-            autoComplete="given-name"
-            required
-            maxLength={30}
-            value={form.prenom}
-            onChange={(event) => change('prenom', event.target.value)}
-          />
+    <div className="app">
+      <form className="ecran sans-onglets formulaire" onSubmit={handleSubmit}>
+        <header className="entete">
+          <Link to="/connexion" className="rond" aria-label="Retour">
+            <Icone nom="retour" />
+          </Link>
+        </header>
+        <div>
+          <h1 style={{ fontSize: 26 }}>Créer un compte</h1>
+          <p className="statut">Quelques infos pour préparer tes voyages.</p>
         </div>
-        <div className="field">
-          <label htmlFor="nom">Nom</label>
-          <input
-            id="nom"
-            type="text"
-            autoComplete="family-name"
-            required
-            maxLength={50}
-            value={form.nom}
-            onChange={(event) => change('nom', event.target.value)}
-          />
+        <div className="ligne-champs">
+          <div className="champ">
+            <label htmlFor="prenom">Prénom</label>
+            <input id="prenom" type="text" autoComplete="given-name" required maxLength={30} value={form.prenom} onChange={(e) => change('prenom', e.target.value)} />
+          </div>
+          <div className="champ">
+            <label htmlFor="nom">Nom</label>
+            <input id="nom" type="text" autoComplete="family-name" required maxLength={50} value={form.nom} onChange={(e) => change('nom', e.target.value)} />
+          </div>
         </div>
-        <div className="field">
+        <div className="champ">
           <label htmlFor="email">Adresse e-mail</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={50}
-            aria-describedby="email-hint"
-            value={form.email}
-            onChange={(event) => change('email', event.target.value)}
-          />
-          <p id="email-hint" className="hint">
-            Elle sert d’identifiant : elle ne pourra pas être modifiée.
-          </p>
+          <input id="email" type="email" autoComplete="email" required maxLength={50} aria-describedby="email-aide" value={form.email} onChange={(e) => change('email', e.target.value)} />
+          <span id="email-aide" className="aide">Elle sert d’identifiant : elle ne pourra pas être modifiée.</span>
         </div>
-        <div className="field">
-          <label htmlFor="password">Mot de passe</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            aria-describedby="password-hint"
-            value={form.mdp}
-            onChange={(event) => change('mdp', event.target.value)}
-          />
-          <p id="password-hint" className="hint">
-            8 caractères minimum, pas uniquement des chiffres.
-          </p>
+        <div className="champ">
+          <label htmlFor="mdp">Mot de passe</label>
+          <input id="mdp" type="password" autoComplete="new-password" required minLength={8} aria-describedby="mdp-aide" value={form.mdp} onChange={(e) => change('mdp', e.target.value)} />
+          <span id="mdp-aide" className="aide">8 caractères minimum, pas uniquement des chiffres.</span>
         </div>
-        <div className="field">
+        <div className="champ">
           <label htmlFor="nationalite">Nationalité</label>
-          <select
-            id="nationalite"
-            required
-            aria-describedby="nationalite-hint"
-            value={form.codePays}
-            onChange={(event) => change('codePays', event.target.value)}
-          >
+          <select id="nationalite" required aria-describedby="nationalite-aide" value={form.codePays} onChange={(e) => change('codePays', e.target.value)}>
             {pays.length === 0 && <option value="BE">Belgique</option>}
             {pays.map((p) => (
               <option key={p.codePays} value={p.codePays}>
@@ -119,31 +86,20 @@ export default function Register() {
               </option>
             ))}
           </select>
-          <p id="nationalite-hint" className="hint">
-            Elle sert à vous indiquer si vous avez besoin d’un visa.
-          </p>
+          <span id="nationalite-aide" className="aide">Elle sert à savoir si tu as besoin d’un visa.</span>
         </div>
-        <label className="checkbox-line">
-          <input
-            type="checkbox"
-            required
-            checked={form.accepteCGU}
-            onChange={(event) => change('accepteCGU', event.target.checked)}
-          />{' '}
+        <label className="case">
+          <input type="checkbox" required checked={form.accepteCGU} onChange={(e) => change('accepteCGU', e.target.checked)} />
           J’accepte les conditions générales d’utilisation
         </label>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn" disabled={busy}>
+        {error && <p className="erreur" role="alert">{error}</p>}
+        <button type="submit" className="bouton" disabled={busy}>
           Créer mon compte
         </button>
+        <p className="bas-connexion" style={{ padding: 0 }}>
+          Déjà un compte ? <Link to="/connexion">Se connecter</Link>
+        </p>
       </form>
-      <p className="muted">
-        Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
-      </p>
-    </section>
+    </div>
   )
 }

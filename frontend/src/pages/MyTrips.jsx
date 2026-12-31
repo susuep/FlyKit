@@ -1,93 +1,113 @@
 import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { countriesApi, tripsApi } from '../api'
 import AddTripForm from '../components/AddTripForm'
-import TripCard from '../components/TripCard'
+import Entete from '../components/Entete'
+import Icone from '../components/Icone'
+import { useTrip } from '../context/useTrip'
+import { dateCourte, euros } from '../utils/format'
 
+/** Ecran "Mes voyages" : la liste de mes voyages, en choisir un, en ajouter ou en supprimer. */
 export default function MyTrips() {
-  const [data, setData] = useState({ trips: null, countries: [], error: '' })
+  const { voyages, voyage, choisir, recharger } = useTrip()
+  const navigate = useNavigate()
+  const [listePays, setListePays] = useState([])
   const [pays, setPays] = useState({ code: '', destinations: null })
+  const [ajout, setAjout] = useState(false)
+  const [erreur, setErreur] = useState('')
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([tripsApi.list(), countriesApi.list()])
-      .then(([trips, countries]) => {
-        if (!cancelled) setData({ trips, countries, error: '' })
-      })
-      .catch((err) => {
-        if (!cancelled) setData({ trips: [], countries: [], error: err.message })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+    if (!ajout || listePays.length) return
+    countriesApi
+      .list()
+      .then(setListePays)
+      .catch((err) => setErreur(err.message))
+  }, [ajout, listePays.length])
 
-  // quand on choisit un pays, on charge ses aéroports
+  // quand je choisis un pays, je charge ses aeroports
   async function choisirPays(code) {
     setPays({ code, destinations: null })
     if (!code) return
     try {
-      const destinations = await countriesApi.destinations(code)
-      setPays({ code, destinations })
+      setPays({ code, destinations: await countriesApi.destinations(code) })
     } catch (err) {
-      setData((prev) => ({ ...prev, error: err.message }))
+      setErreur(err.message)
     }
   }
 
-  function ajouterVoyage(voyage) {
-    setData((prev) => ({
-      ...prev,
-      trips: [...prev.trips, voyage].sort((a, b) => a.dateAller.localeCompare(b.dateAller)),
-    }))
-    setPays({ code: '', destinations: null })
-  }
-
-  async function deleteTrip(trip) {
-    if (!window.confirm(`Supprimer le voyage à ${trip.destination.ville} ?`)) return
+  async function supprimer(v) {
+    if (!window.confirm(`Supprimer le voyage à ${v.destination.ville} ? Ses rappels et dépenses seront aussi supprimés.`)) return
     try {
-      await tripsApi.remove(trip.idVoyage)
-      setData((prev) => ({ ...prev, error: '', trips: prev.trips.filter((t) => t.idVoyage !== trip.idVoyage) }))
+      await tripsApi.remove(v.idVoyage)
+      await recharger()
     } catch (err) {
-      setData((prev) => ({ ...prev, error: err.message }))
+      setErreur(err.message)
     }
   }
 
-  if (data.trips === null) return <p className="status">Chargement de vos voyages…</p>
+  function ouvrir(v) {
+    choisir(v.idVoyage)
+    navigate('/')
+  }
 
   return (
-    <>
-      <h1>Mes voyages</h1>
-      {data.error && (
-        <p className="error" role="alert">
-          {data.error}
-        </p>
+    <div className="ecran">
+      <Entete
+        retour="/"
+        titre="Mes voyages"
+        action={
+          <button type="button" className="rond plein" aria-label={ajout ? 'Fermer le formulaire' : 'Ajouter un voyage'} aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
+            <Icone nom="plus" />
+          </button>
+        }
+      />
+      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+
+      {ajout && (
+        <section className="carte">
+          <h2>Ajouter un voyage</h2>
+          <div className="champ">
+            <label htmlFor="voyage-pays">Pays</label>
+            <select id="voyage-pays" value={pays.code} onChange={(e) => choisirPays(e.target.value)}>
+              <option value="">Choisir un pays</option>
+              {listePays.map((p) => (
+                <option key={p.codePays} value={p.codePays}>
+                  {p.nomPays}
+                </option>
+              ))}
+            </select>
+          </div>
+          {pays.code && pays.destinations === null && <p className="statut">Chargement des aéroports…</p>}
+          {pays.destinations && <AddTripForm key={pays.code} destinations={pays.destinations} />}
+        </section>
       )}
 
-      <section className="sheet" aria-labelledby="new-trip-title">
-        <h2 id="new-trip-title">Ajouter un voyage</h2>
-        <div className="field">
-          <label htmlFor="trip-country">Pays</label>
-          <select id="trip-country" value={pays.code} onChange={(event) => choisirPays(event.target.value)}>
-            <option value="">Choisir un pays</option>
-            {data.countries.map((country) => (
-              <option key={country.codePays} value={country.codePays}>
-                {country.nomPays}
-              </option>
-            ))}
-          </select>
-        </div>
-        {pays.code && pays.destinations === null && <p className="status">Chargement des aéroports…</p>}
-        {pays.destinations && (
-          <AddTripForm key={pays.code} destinations={pays.destinations} onCreated={ajouterVoyage} />
-        )}
-      </section>
-
-      {data.trips.length === 0 ? (
-        <p className="status">
-          Vous n’avez pas encore de voyage. Ajoutez-en un ci-dessus ou depuis la fiche d’un pays.
-        </p>
-      ) : (
-        data.trips.map((trip) => <TripCard key={trip.idVoyage} trip={trip} onDelete={deleteTrip} />)
-      )}
-    </>
+      {voyages === null && <p className="statut">Chargement…</p>}
+      {voyages?.length === 0 && <p className="statut">Pas encore de voyage : appuie sur + ou compare des vols depuis l’accueil.</p>}
+      {(voyages ?? []).map((v) => (
+        <article key={v.idVoyage} className={v.idVoyage === voyage?.idVoyage ? 'vol meilleur' : 'vol'}>
+          <div className="vol-haut">
+            <div>
+              <h2 style={{ fontSize: 18 }}>{v.destination.ville}</h2>
+              <div className="petit">
+                {dateCourte(v.dateAller)} – {dateCourte(v.dateRetour)} · {v.nbVoyageurs} voyageur{v.nbVoyageurs > 1 ? 's' : ''} · départ {v.aeroportDepart}
+              </div>
+            </div>
+            <b>{euros(v.budget)}</b>
+          </div>
+          <div className="ligne-champs">
+            <button type="button" className="bouton petit-bouton" style={{ flex: 1 }} onClick={() => ouvrir(v)}>
+              {v.idVoyage === voyage?.idVoyage ? 'Voyage affiché' : 'Afficher ce voyage'}
+            </button>
+            <Link to={`/pays/${v.destination.codePays}`} className="bouton pointille petit-bouton" style={{ flex: 1 }}>
+              Fiche pays
+            </Link>
+          </div>
+          <button type="button" className="lien-bouton danger" style={{ alignSelf: 'flex-start' }} onClick={() => supprimer(v)}>
+            Supprimer ce voyage
+          </button>
+        </article>
+      ))}
+    </div>
   )
 }

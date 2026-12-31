@@ -1,55 +1,55 @@
-import { Route, Routes } from 'react-router-dom'
+import { Outlet, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import TripProvider from './context/TripProvider'
+import Budget from './pages/Budget'
 import CountryDetail from './pages/CountryDetail'
-import Documents from './pages/Documents'
 import Home from './pages/Home'
+import Infos from './pages/Infos'
+import InfosPratiques from './pages/InfosPratiques'
 import Login from './pages/Login'
+import Meteo from './pages/Meteo'
 import MyTrips from './pages/MyTrips'
 import NotFound from './pages/NotFound'
+import Planning from './pages/Planning'
+import Portefeuille from './pages/Portefeuille'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
+import Urgences from './pages/Urgences'
+import Vols from './pages/Vols'
 import ProtectedRoute from './routes/ProtectedRoute'
+
+/** Tout ce qui demande d'etre connecte partage le "voyage en cours" (TripProvider). */
+function EspaceConnecte() {
+  return (
+    <ProtectedRoute>
+      <TripProvider>
+        <Outlet />
+      </TripProvider>
+    </ProtectedRoute>
+  )
+}
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Home />} />
-        <Route path="connexion" element={<Login />} />
-        <Route path="inscription" element={<Register />} />
-        <Route
-          path="pays/:code"
-          element={
-            <ProtectedRoute>
-              <CountryDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="voyages"
-          element={
-            <ProtectedRoute>
-              <MyTrips />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="documents"
-          element={
-            <ProtectedRoute>
-              <Documents />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profil"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFound />} />
+      <Route path="connexion" element={<Login />} />
+      <Route path="inscription" element={<Register />} />
+      <Route element={<EspaceConnecte />}>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="vols" element={<Vols />} />
+          <Route path="infos" element={<Infos />} />
+          <Route path="infos/pratiques" element={<InfosPratiques />} />
+          <Route path="infos/urgences" element={<Urgences />} />
+          <Route path="meteo" element={<Meteo />} />
+          <Route path="budget" element={<Budget />} />
+          <Route path="planning" element={<Planning />} />
+          <Route path="portefeuille" element={<Portefeuille />} />
+          <Route path="voyages" element={<MyTrips />} />
+          <Route path="pays/:code" element={<CountryDetail />} />
+          <Route path="profil" element={<Profile />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Route>
     </Routes>
   )

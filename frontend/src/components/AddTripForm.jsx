@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { tripsApi } from '../api'
+import { useTrip } from '../context/useTrip'
 
-/** Formulaire pour créer un voyage vers une des destinations (aéroports) d'un pays. */
+/** Formulaire pour creer un voyage vers une des destinations (aéroports) d'un pays. */
 export default function AddTripForm({ destinations, onCreated }) {
   const navigate = useNavigate()
+  const { recharger, choisir } = useTrip()
   const [form, setForm] = useState({
     // une seule ville : on la choisit directement, sinon l'utilisateur choisit
     idDestination: destinations.length === 1 ? destinations[0].idDestination : '',
@@ -35,9 +37,12 @@ export default function AddTripForm({ destinations, onCreated }) {
         nbVoyageurs: Number(form.nbVoyageurs),
         aeroportDepart: form.aeroportDepart,
       })
+      // je recharge la liste partagee et je choisis ce nouveau voyage
+      await recharger()
+      choisir(voyage.idVoyage)
       setBusy(false)
       if (onCreated) onCreated(voyage)
-      else navigate('/voyages')
+      else navigate('/')
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -45,12 +50,12 @@ export default function AddTripForm({ destinations, onCreated }) {
   }
 
   if (destinations.length === 0) {
-    return <p className="muted">Aucun aéroport enregistré pour ce pays : impossible d’y créer un voyage.</p>
+    return <p className="statut">Aucun aéroport enregistré pour ce pays : impossible d’y créer un voyage.</p>
   }
 
   return (
-    <form className="inline-form" onSubmit={handleSubmit}>
-      <div className="field">
+    <form className="formulaire" onSubmit={handleSubmit}>
+      <div className="champ">
         <label htmlFor="trip-destination">Arrivée</label>
         <select
           id="trip-destination"
@@ -66,7 +71,7 @@ export default function AddTripForm({ destinations, onCreated }) {
           ))}
         </select>
       </div>
-      <div className="field">
+      <div className="champ">
         <label htmlFor="trip-depart">Aéroport de départ</label>
         <input
           id="trip-depart"
@@ -79,7 +84,7 @@ export default function AddTripForm({ destinations, onCreated }) {
           onChange={(event) => change('aeroportDepart', event.target.value.toUpperCase())}
         />
       </div>
-      <div className="field">
+      <div className="champ">
         <label htmlFor="trip-start">Départ</label>
         <input
           id="trip-start"
@@ -89,7 +94,7 @@ export default function AddTripForm({ destinations, onCreated }) {
           onChange={(event) => change('dateAller', event.target.value)}
         />
       </div>
-      <div className="field">
+      <div className="champ">
         <label htmlFor="trip-end">Retour</label>
         <input
           id="trip-end"
@@ -100,7 +105,7 @@ export default function AddTripForm({ destinations, onCreated }) {
           onChange={(event) => change('dateRetour', event.target.value)}
         />
       </div>
-      <div className="field">
+      <div className="champ">
         <label htmlFor="trip-budget">Budget (€)</label>
         <input
           id="trip-budget"
@@ -112,7 +117,7 @@ export default function AddTripForm({ destinations, onCreated }) {
           onChange={(event) => change('budget', event.target.value)}
         />
       </div>
-      <div className="field">
+      <div className="champ">
         <label htmlFor="trip-voyageurs">Voyageurs</label>
         <input
           id="trip-voyageurs"
@@ -123,11 +128,11 @@ export default function AddTripForm({ destinations, onCreated }) {
           onChange={(event) => change('nbVoyageurs', event.target.value)}
         />
       </div>
-      <button type="submit" className="btn" disabled={busy}>
+      <button type="submit" className="bouton" disabled={busy}>
         Ajouter à mes voyages
       </button>
       {error && (
-        <p className="error" role="alert">
+        <p className="erreur" role="alert">
           {error}
         </p>
       )}

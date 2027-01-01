@@ -29,7 +29,7 @@ services:
       DB_PASSWORD: flykit
       # cle SerpApi lue dans le fichier .env (a la racine du projet)
       SERPAPI_KEY: ${SERPAPI_KEY:-}
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@flykit.test}
     depends_on:
       db:
         condition: service_healthy

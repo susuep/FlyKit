@@ -1,3 +1,4 @@
+import Source from '../components/Source'
 import ChoixVoyage, { AucunVoyage } from '../components/ChoixVoyage'
 import Entete from '../components/Entete'
 import { ListeUrgences } from '../components/FichePays'
@@ -9,6 +10,7 @@ export default function Urgences() {
   return (
     <div className="ecran">
       <Entete retour="/infos/pratiques" titre="Numéros utiles" sousTitre={pays ? `Urgences sur place · ${pays.nomPays}` : ''} />
+      <Source code={pays?.codePays} quoi="numeros" />
       <ChoixVoyage />
       {!voyage && (voyages === null ? <p className="statut">Chargement…</p> : <AucunVoyage />)}
       {voyage && !pays && <p className="statut">Chargement…</p>}

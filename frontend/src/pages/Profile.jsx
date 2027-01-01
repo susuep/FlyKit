@@ -1,3 +1,4 @@
+import { supprimerMonCompte } from '../api'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Entete from '../components/Entete'
@@ -46,6 +47,22 @@ export default function Profile() {
           </p>
         )}
       </form>
+      <button
+        type="button"
+        className="bouton pointille"
+        onClick={async () => {
+          if (!window.confirm('Supprimer définitivement ton compte, tes voyages et tes documents ?')) return
+          try {
+            await supprimerMonCompte()
+            deconnecter()
+          } catch (err) {
+            setMessage({ texte: err.message, erreur: true })
+          }
+        }}
+      >
+        Supprimer mon compte
+      </button>
+      <a href="/confidentialite">Politique de confidentialité</a>
       <button type="button" className="bouton pointille" onClick={deconnecter}>
         Se déconnecter
       </button>

@@ -1,3 +1,4 @@
+import ChoixPays from '../components/ChoixPays'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { countriesApi, tripsApi } from '../api'
@@ -68,14 +69,7 @@ export default function MyTrips() {
           <h2>Ajouter un voyage</h2>
           <div className="champ">
             <label htmlFor="voyage-pays">Pays</label>
-            <select id="voyage-pays" value={pays.code} onChange={(e) => choisirPays(e.target.value)}>
-              <option value="">Choisir un pays</option>
-              {listePays.map((p) => (
-                <option key={p.codePays} value={p.codePays}>
-                  {p.nomPays}
-                </option>
-              ))}
-            </select>
+            <ChoixPays id="voyage-pays" pays={listePays} value={pays.code} onChange={choisirPays} />
           </div>
           {pays.code && pays.destinations === null && <p className="statut">Chargement des aéroports…</p>}
           {pays.destinations && <AddTripForm key={pays.code} destinations={pays.destinations} />}

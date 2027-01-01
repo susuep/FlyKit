@@ -1100,3 +1100,11 @@ a.fait b {
     padding-top: 0;
   }
 }
+
+/* liste de pays avec recherche */
+.choix-bouton { display: flex; justify-content: space-between; width: 100%; padding: 0.85rem 1rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #dde0e6; border-radius: 14px; cursor: pointer; }
+.choix-panneau { margin-top: 0.35rem; padding: 0.5rem; background: #fff; border: 1.5px solid #dde0e6; border-radius: 14px; }
+.choix-panneau input { width: 100%; box-sizing: border-box; }
+.choix-panneau ul { max-height: 15rem; overflow-y: auto; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.choix-panneau li button { width: 100%; padding: 0.55rem 0.75rem; text-align: left; font: inherit; color: #0f1a2b; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.choix-panneau li button:hover, .choix-panneau li button:focus-visible, .choix-panneau li button[aria-current='true'] { background: #e4e9fc; }

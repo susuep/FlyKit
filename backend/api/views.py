@@ -58,13 +58,21 @@ class DeconnexionView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class MoiView(generics.RetrieveUpdateAPIView):
+class MoiView(generics.RetrieveUpdateDestroyAPIView):
     """GET /api/moi/ : l'utilisateur connecte. PATCH : modifier nom et prenom (pas l'email)."""
     serializer_class = UtilisateurSerializer
-    http_method_names = ['get', 'patch']
+    http_method_names = ['get', 'patch', 'delete']
 
     def get_object(self):
         return self.request.user
+
+    def perform_destroy(self, utilisateur):
+        from rest_framework.exceptions import PermissionDenied
+        from .admin_numeros import est_admin
+        from .comptes_donnees import supprimer_compte
+        if est_admin(utilisateur):
+            raise PermissionDenied('Retirez d’abord cette adresse de ADMIN_EMAILS.')
+        supprimer_compte(utilisateur)
 
 
 # ===== pays et infos pratiques =====

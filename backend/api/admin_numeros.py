@@ -6,6 +6,7 @@ from rest_framework import generics, permissions, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .comptes_donnees import noter_maj, supprimer_compte
 from .models import Document, NumeroUtile, Pays, Utilisateur, Voyage
 
 
@@ -39,12 +40,20 @@ class NumerosPaysView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(codePays=self.pays())
+        noter_maj(f'numeros:{self.pays().pk}')
 
 
 class NumeroView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [EstAdmin]
     serializer_class = NumeroAdminSerializer
     queryset = NumeroUtile.objects.all()
+
+    def perform_update(self, serializer):
+        noter_maj(f'numeros:{serializer.save().codePays_id}')
+
+    def perform_destroy(self, numero):
+        noter_maj(f'numeros:{numero.codePays_id}')
+        numero.delete()
 
 
 class InfosSerializer(serializers.ModelSerializer):
@@ -56,6 +65,7 @@ class InfosSerializer(serializers.ModelSerializer):
         # on n'écrit que les champs modifiés (le décalage horaire reste intact)
         Pays.objects.filter(pk=pays.pk).update(**champs)
         pays.refresh_from_db(fields=list(champs))
+        noter_maj(f'infos:{pays.pk}')
         return pays
 
 
@@ -81,3 +91,21 @@ class StatistiquesView(APIView):
             'documents': Document.objects.count(),
             'destinations': [{'ville': d['idDestination__ville'], 'total': d['total']} for d in top],
         })
+
+
+class UtilisateursView(APIView):
+    permission_classes = [EstAdmin]
+
+    def get(self, request):
+        liste = Utilisateur.objects.annotate(nbVoyages=Count('voyages')).order_by('email')
+        return Response([
+            {'email': u.email, 'prenom': u.prenom, 'nom': u.nom, 'nbVoyages': u.nbVoyages, 'estAdmin': est_admin(u)}
+            for u in liste
+        ])
+
+    def delete(self, request):
+        utilisateur = get_object_or_404(Utilisateur, email=request.query_params.get('email', ''))
+        if est_admin(utilisateur):
+            return Response({'detail': 'Un administrateur ne peut pas être supprimé.'}, status=403)
+        supprimer_compte(utilisateur)
+        return Response(status=204)

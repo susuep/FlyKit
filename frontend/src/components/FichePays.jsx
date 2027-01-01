@@ -4,6 +4,7 @@ import { countriesApi } from '../api'
 import { formatDecalage } from '../utils/format'
 import { COULEUR_STATUT, visaSimple } from '../utils/labels'
 import Icone from './Icone'
+import Source from './Source'
 
 // les pays dont dependent les territoires (le backend utilise leurs regles de visa)
 const PAYS_DE_RATTACHEMENT = {
@@ -52,6 +53,7 @@ export function LigneVisa({ passeport, pays }) {
   if (!visa) return <Rangee ok={false}>Visa : information manquante, vérifie sur le site de l’ambassade.</Rangee>
   if (visa.chezMoi) return <Rangee ok>C’est ton pays : pas besoin de visa.</Rangee>
   return (
+    <>
     <Rangee ok={visaSimple(visa.typeVisa)}>
       Visa : <b>{visa.typeVisa}</b>
       {visa.dureeMax && ` (jusqu’à ${visa.dureeMax} jours)`}
@@ -61,6 +63,8 @@ export function LigneVisa({ passeport, pays }) {
         </span>
       )}
     </Rangee>
+    <Source code={pays.codePays} quoi="visas" />
+    </>
   )
 }
 
@@ -94,8 +98,9 @@ export function CarteVaccins({ pays, children, className = '' }) {
         </div>
       ))}
       <p className="petit">
-        Source : CDC Travelers’ Health. À vérifier avec un médecin ou l’Institut de Médecine Tropicale avant de partir.
+        À vérifier avec un médecin ou l’Institut de Médecine Tropicale avant de partir.
       </p>
+      <Source code={pays.codePays} quoi="vaccins" />
       {children}
     </section>
   )
@@ -120,6 +125,7 @@ export function FaitsPays({ pays, lienUrgences, className = '' }) {
           <b>{valeur}</b>
         </div>
       ))}
+      <Source code={pays.codePays} quoi="infos" />
       {lienUrgences && (
         <Link to={lienUrgences} className="fait">
           <span className="petit">Urgences{urgence ? ` · ${urgence.numero}` : ''}</span>

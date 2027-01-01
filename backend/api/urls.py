@@ -1,10 +1,14 @@
 # Toutes les URLs de l'API (elles commencent par /api/, voir config/urls.py)
 from django.urls import path
 
-from . import admin_numeros, views
+from . import admin_numeros, comptes_donnees, views
 
 urlpatterns = [
+    path('sources/<str:code>/', comptes_donnees.SourcesView.as_view()),
+    path('documents/<int:pk>/fichier/', comptes_donnees.FichierDocumentView.as_view()),
+
     # administration
+    path('admin/utilisateurs/', admin_numeros.UtilisateursView.as_view()),
     path('admin/stats/', admin_numeros.StatistiquesView.as_view()),
     path('admin/pays/<str:code>/infos/', admin_numeros.InfosPaysView.as_view()),
     path('admin/pays/<str:code>/numeros/', admin_numeros.NumerosPaysView.as_view()),

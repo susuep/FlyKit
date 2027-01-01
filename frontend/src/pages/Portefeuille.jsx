@@ -1,3 +1,4 @@
+import { ouvrirDocument } from '../api'
 import { useEffect, useState } from 'react'
 import { documentsApi } from '../api'
 import Entete from '../components/Entete'
@@ -112,9 +113,9 @@ export default function Portefeuille() {
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               {doc.fichier ? (
-                <a href={doc.fichier} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>
+                <button type="button" style={{ fontWeight: 700, background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer' }} onClick={() => ouvrirDocument(doc.idDoc, doc.nomDoc).catch((err) => window.alert(err.message))}>
                   {doc.nomDoc}
-                </a>
+                </button>
               ) : (
                 <b>{doc.nomDoc}</b>
               )}

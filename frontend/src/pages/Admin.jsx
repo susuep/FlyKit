@@ -1,3 +1,4 @@
+import ChoixPays from '../components/ChoixPays'
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { adminApi } from '../api'
@@ -92,12 +93,55 @@ function InfosPays({ code }) {
   )
 }
 
+function Utilisateurs({ onSupprime }) {
+  const [liste, setListe] = useState([])
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    adminApi.utilisateurs().then(setListe).catch((err) => setMessage(err.message))
+  }, [])
+
+  async function supprimer(u) {
+    if (!window.confirm(`Supprimer définitivement ${u.email}, ses voyages et ses documents ?`)) return
+    try {
+      await adminApi.supprimerUtilisateur(u.email)
+      setListe((l) => l.filter((x) => x.email !== u.email))
+      setMessage('Compte supprimé.')
+      onSupprime()
+    } catch (err) {
+      setMessage(err.message)
+    }
+  }
+
+  return (
+    <>
+      <h3>Utilisateurs</h3>
+      {liste.map((u) => (
+        <div key={u.email} className="ligne">
+          <span>
+            {u.prenom} {u.nom} · {u.email} · {u.nbVoyages} voyage(s)
+          </span>
+          {u.estAdmin ? (
+            <b>Admin</b>
+          ) : (
+            <button type="button" className="bouton pointille" onClick={() => supprimer(u)}>
+              Supprimer
+            </button>
+          )}
+        </div>
+      ))}
+      {message && <p className="statut" role="status">{message}</p>}
+    </>
+  )
+}
+
 function Statistiques() {
   const [stats, setStats] = useState(null)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     adminApi.stats().then(setStats).catch(() => {})
-  }, [])
+  }, [version])
 
   if (!stats) return null
   return (
@@ -109,6 +153,7 @@ function Statistiques() {
       {stats.destinations.length > 0 && (
         <p>Destinations les plus prévues : {stats.destinations.map((d) => `${d.ville} (${d.total})`).join(', ')}</p>
       )}
+      <Utilisateurs onSupprime={() => setVersion((v) => v + 1)} />
     </div>
   )
 }
@@ -156,24 +201,20 @@ export default function Admin() {
     <div className="ecran">
       <Entete retour="/" titre="Administration" sousTitre="Tenir les informations à jour et suivre l’activité" />
       <Statistiques />
-      <label className="champ">
-        Pays
-        <select
+      <div className="champ">
+        <label htmlFor="admin-pays">Pays</label>
+        <ChoixPays
+          id="admin-pays"
+          pays={pays}
           value={code}
-          onChange={(e) => {
-            setCode(e.target.value)
+          onChange={(choix) => {
+            if (choix === code) return
+            setCode(choix)
             setNumeros([])
             setMessage('')
           }}
-        >
-          <option value="">Choisir un pays</option>
-          {pays.map((p) => (
-            <option key={p.codePays} value={p.codePays}>
-              {p.nomPays}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       {message && (
         <p className="statut" role="status">
           {message}

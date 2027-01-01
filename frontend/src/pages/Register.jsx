@@ -90,7 +90,7 @@ export default function Register() {
         </div>
         <label className="case">
           <input type="checkbox" required checked={form.accepteCGU} onChange={(e) => change('accepteCGU', e.target.checked)} />
-          J’accepte les conditions générales d’utilisation
+          J’accepte les conditions générales d’utilisation et la <a href="/confidentialite" target="_blank">politique de confidentialité</a>
         </label>
         {error && <p className="erreur" role="alert">{error}</p>}
         <button type="submit" className="bouton" disabled={busy}>

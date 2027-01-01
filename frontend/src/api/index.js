@@ -1,3 +1,4 @@
+import { API_URL, tokenStore } from './client'
 import { request } from './client'
 
 // Toutes les URLs du backend Django (voir docs/API.md)
@@ -60,6 +61,8 @@ export const volsApi = {
 }
 
 export const adminApi = {
+  utilisateurs: () => request('/admin/utilisateurs/'),
+  supprimerUtilisateur: (email) => request(`/admin/utilisateurs/?email=${encodeURIComponent(email)}`, { method: 'DELETE' }),
   stats: () => request('/admin/stats/'),
   infos: (code) => request(`/admin/pays/${code}/infos/`),
   modifierInfos: (code, body) => request(`/admin/pays/${code}/infos/`, { method: 'PATCH', body }),
@@ -68,4 +71,22 @@ export const adminApi = {
   ajouter: (code, body) => request(`/admin/pays/${code}/numeros/`, { method: 'POST', body }),
   modifier: (id, body) => request(`/admin/numeros/${id}/`, { method: 'PATCH', body }),
   supprimer: (id) => request(`/admin/numeros/${id}/`, { method: 'DELETE' }),
+}
+
+export const supprimerMonCompte = () => request('/moi/', { method: 'DELETE' })
+export const sourcesApi = (code) => request(`/sources/${code}/`, { auth: false })
+
+export async function ouvrirDocument(id, nom) {
+  const reponse = await fetch(`${API_URL}/documents/${id}/fichier/`, {
+    headers: { Authorization: `Token ${tokenStore.get()}` },
+  })
+  if (!reponse.ok) throw new Error('Impossible d’ouvrir ce document.')
+  const blob = await reponse.blob()
+  const lien = document.createElement('a')
+  lien.href = URL.createObjectURL(blob)
+  // le fichier est téléchargé, jamais exécuté dans la page
+  const extension = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png' }[blob.type] ?? ''
+  lien.download = nom + extension
+  lien.click()
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000)
 }

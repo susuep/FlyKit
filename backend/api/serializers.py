@@ -201,6 +201,11 @@ class DocumentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Document
         fields = ['idDoc', 'nomDoc', 'typeDoc', 'descriptionDoc', 'fichier', 'dateExpiration', 'idVoyage']
+
+    def to_representation(self, document):
+        donnees = super().to_representation(document)
+        donnees['fichier'] = bool(document.fichier)  # jamais d'adresse publique
+        return donnees
         read_only_fields = ['idDoc']
 
     def validate_idVoyage(self, voyage):

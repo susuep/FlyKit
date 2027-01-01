@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import TripProvider from './context/TripProvider'
 import Admin from './pages/Admin'
 import Budget from './pages/Budget'
+import Confidentialite from './pages/Confidentialite'
 import CountryDetail from './pages/CountryDetail'
 import Home from './pages/Home'
 import Infos from './pages/Infos'
@@ -33,6 +34,7 @@ function EspaceConnecte() {
 export default function App() {
   return (
     <Routes>
+      <Route path="confidentialite" element={<Confidentialite />} />
       <Route path="connexion" element={<Login />} />
       <Route path="inscription" element={<Register />} />
       <Route element={<EspaceConnecte />}>
